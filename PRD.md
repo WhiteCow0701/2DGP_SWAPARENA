@@ -277,12 +277,12 @@ stateDiagram-v2
 
 ### 1주차: 기본 뼈대와 스왑
 
-- [ ] 프로젝트 구조, `game_framework`, `game_world`, `state_machine` 구성
-- [ ] 타이틀 / 플레이 / 게임오버 모드 전환
-- [ ] 플레이어 이동 (방향키, WASD), Idle / Run 상태
-- [ ] 추격형 적 1종 (임시 도형)
-- [ ] AABB 충돌 판정 함수
-- [ ] 가장 가까운 적 탐색과 스왑, 쿨타임 3초
+- [x] 프로젝트 구조, `game_framework`, `game_world`, `state_machine` 구성
+- [x] 타이틀 / 플레이 / 게임오버 모드 전환
+- [x] 플레이어 이동 (방향키, WASD), Idle / Run 상태
+- [x] 추격형 적 1종 (임시 도형)
+- [x] AABB 충돌 판정 함수
+- [x] 가장 가까운 적 탐색과 스왑, 쿨타임 3초
 
 ### 2주차: 핵심 규칙 완성
 
