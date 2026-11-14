@@ -7,13 +7,15 @@ import game_framework
 import game_world
 from objects.background import Background
 from objects.player import Player
+from systems.spawner import Spawner
 
 player = None
+spawner = None
 elapsed_time = 0.0   # 플레이 경과 시간(초)
 
 
 def init():
-    global player, elapsed_time
+    global player, spawner, elapsed_time
     elapsed_time = 0.0
     game_world.clear()
 
@@ -22,11 +24,14 @@ def init():
     player = Player()
     game_world.add_object(player, config.LAYER_PLAYER)
 
+    spawner = Spawner(player)
+
 
 def finish():
-    global player
+    global player, spawner
     game_world.clear()
     player = None
+    spawner = None
 
 
 def handle_events():
@@ -44,6 +49,7 @@ def handle_events():
 def update():
     global elapsed_time
     elapsed_time += game_framework.frame_time
+    spawner.update()
     game_world.update()
 
 
