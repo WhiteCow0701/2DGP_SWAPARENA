@@ -5,6 +5,7 @@ from pico2d import *
 import config
 import game_framework
 import game_world
+from systems import resource
 from objects.background import Background
 from objects.player import Player
 from systems.spawner import Spawner
@@ -69,7 +70,19 @@ def update():
 def draw():
     clear_canvas()
     game_world.render()
+    draw_hud()
     update_canvas()
+
+
+def draw_hud():
+    """임시 HUD: 생존 시간과 스왑 상태. (정식 UI는 3주차)"""
+    font = resource.get_font(20)
+    top = config.SCREEN_H - 24
+    font.draw(16, top, f'TIME  {elapsed_time:6.1f}', (230, 230, 240))
+    if player.can_swap():
+        font.draw(16, top - 28, 'SWAP  READY', (255, 220, 90))
+    else:
+        font.draw(16, top - 28, f'SWAP  {player.swap_cooldown:.1f}s', (140, 170, 220))
 
 
 def game_over():
