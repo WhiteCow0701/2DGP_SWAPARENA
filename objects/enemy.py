@@ -58,4 +58,5 @@ class Enemy:
         return self.x - self.half, self.y - self.half, self.x + self.half, self.y + self.half
 
     def handle_collision(self, group, other):
+        # 'enemy:enemy' 충돌 피해와 넉백은 2주차에 구현
         pass

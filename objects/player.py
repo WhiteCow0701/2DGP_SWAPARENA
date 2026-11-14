@@ -79,6 +79,7 @@ class Player:
         self.half = config.PLAYER_SIZE / 2
         self.anim_time = 0.0
         self.pressed = []  # 눌려 있는 방향키 (동시 입력 처리용)
+        self.touched_enemy = False
 
         self.IDLE = Idle(self)
         self.RUN = Run(self)
@@ -124,3 +125,7 @@ class Player:
 
     def get_bb(self):
         return self.x - self.half, self.y - self.half, self.x + self.half, self.y + self.half
+
+    def handle_collision(self, group, other):
+        if group == 'player:enemy':
+            self.touched_enemy = True

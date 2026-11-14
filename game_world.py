@@ -1,11 +1,17 @@
-# 게임 오브젝트를 레이어별로 관리한다.
+# 게임 오브젝트를 레이어별로 관리하고, 충돌 그룹을 등록/검사한다.
 #
 # - 오브젝트 삭제는 즉시 하지 않고 프레임 끝에 일괄 처리한다.
 #   (순회 중 리스트 수정으로 인한 오류 방지 - PRD 9장)
+# - 충돌 그룹은 'a:b' 형태의 문자열 키로 구분한다.
+#   같은 종류끼리의 충돌(예: 'enemy:enemy')은 add_self_collision_group으로 등록한다.
 
 import config
+from systems.collision import collide
 
 world = [[] for _ in range(config.LAYER_COUNT)]
+
+collision_pairs = {}     # group -> [a_list, b_list]
+self_collision = {}      # group -> obj_list (리스트 안의 모든 쌍을 검사)
 
 _remove_queue = []
 
@@ -37,6 +43,7 @@ def _flush_removals():
             if o in layer:
                 layer.remove(o)
                 break
+        _remove_collision_object(o)
     _remove_queue.clear()
 
 
@@ -56,4 +63,51 @@ def render():
 def clear():
     for layer in world:
         layer.clear()
+    collision_pairs.clear()
+    self_collision.clear()
     _remove_queue.clear()
+
+
+# ---------------------------------------------------------------- 충돌 관리
+def add_collision_pair(group, a, b):
+    """group 충돌 그룹에 a쪽, b쪽 오브젝트를 등록한다. None이면 해당 쪽은 등록하지 않는다."""
+    if group not in collision_pairs:
+        collision_pairs[group] = [[], []]
+    if a is not None:
+        collision_pairs[group][0].append(a)
+    if b is not None:
+        collision_pairs[group][1].append(b)
+
+
+def add_self_collision_group(group, o):
+    """같은 그룹 안의 모든 쌍을 서로 검사하는 충돌 그룹에 등록한다. (예: 적-적)"""
+    self_collision.setdefault(group, []).append(o)
+
+
+def _remove_collision_object(o):
+    for a_list, b_list in collision_pairs.values():
+        if o in a_list:
+            a_list.remove(o)
+        if o in b_list:
+            b_list.remove(o)
+    for ol in self_collision.values():
+        if o in ol:
+            ol.remove(o)
+
+
+def handle_collisions():
+    for group, (a_list, b_list) in collision_pairs.items():
+        for a in a_list:
+            for b in b_list:
+                if collide(a, b):
+                    a.handle_collision(group, b)
+                    b.handle_collision(group, a)
+
+    for group, ol in self_collision.items():
+        n = len(ol)
+        for i in range(n):
+            for j in range(i + 1, n):
+                a, b = ol[i], ol[j]
+                if collide(a, b):
+                    a.handle_collision(group, b)
+                    b.handle_collision(group, a)

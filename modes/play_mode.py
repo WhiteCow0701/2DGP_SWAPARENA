@@ -24,7 +24,14 @@ def init():
     player = Player()
     game_world.add_object(player, config.LAYER_PLAYER)
 
-    spawner = Spawner(player)
+    game_world.add_collision_pair('player:enemy', player, None)
+    spawner = Spawner(player, on_spawn=register_enemy)
+
+
+def register_enemy(enemy):
+    """새로 생성된 적을 충돌 그룹에 등록한다."""
+    game_world.add_collision_pair('player:enemy', None, enemy)
+    game_world.add_self_collision_group('enemy:enemy', enemy)
 
 
 def finish():
@@ -51,6 +58,12 @@ def update():
     elapsed_time += game_framework.frame_time
     spawner.update()
     game_world.update()
+    game_world.handle_collisions()
+
+    # 1주차 임시 규칙: 적과 접촉하면 바로 게임오버. (2주차에 체력/피격/무적으로 교체)
+    # 충돌 순회 도중 월드를 비우지 않도록, 판정이 모두 끝난 뒤 전환한다.
+    if player.touched_enemy:
+        game_over()
 
 
 def draw():
