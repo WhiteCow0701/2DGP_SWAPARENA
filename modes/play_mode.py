@@ -5,18 +5,28 @@ from pico2d import *
 import config
 import game_framework
 import game_world
+from objects.background import Background
+from objects.player import Player
 
+player = None
 elapsed_time = 0.0   # 플레이 경과 시간(초)
 
 
 def init():
-    global elapsed_time
+    global player, elapsed_time
     elapsed_time = 0.0
     game_world.clear()
 
+    game_world.add_object(Background(), config.LAYER_BACKGROUND)
+
+    player = Player()
+    game_world.add_object(player, config.LAYER_PLAYER)
+
 
 def finish():
+    global player
     game_world.clear()
+    player = None
 
 
 def handle_events():
@@ -27,6 +37,8 @@ def handle_events():
             game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_F1:
             game_world.show_bb = not game_world.show_bb
+        else:
+            player.handle_event(event)
 
 
 def update():
