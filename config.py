@@ -78,3 +78,5 @@ MAX_ENEMIES = 40            # 동시 존재 가능한 적 수 상한
 
 # ---------------------------------------------------------------- 리소스
 FONT_DIR = os.path.join(BASE_DIR, 'resource', 'font')
+SOUND_DIR = os.path.join(BASE_DIR, 'resource', 'sound')
+EXPLOSION_SOUND_VOLUME = 48   # 0 ~ 128

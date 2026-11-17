@@ -12,6 +12,7 @@ import config
 import game_framework
 import game_world
 from objects.floating_text import FloatingText
+from systems import resource
 from systems.collision import rect_around
 
 
@@ -28,6 +29,7 @@ class Explosion:
     def spawn(x, y, chain=0):
         """폭발을 만들어 월드와 충돌 그룹에 등록한다."""
         explosion = Explosion(x, y, chain)
+        resource.play_sound('explosion.wav', config.EXPLOSION_SOUND_VOLUME)
         if chain >= 1:
             FloatingText.spawn(x, y + 40, f'CHAIN x{chain + 1}', (255, 230, 90), config.CHAIN_TEXT_TIME)
         game_world.add_object(explosion, config.LAYER_EFFECT)

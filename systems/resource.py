@@ -1,4 +1,4 @@
-# 폰트 등 리소스 로딩과 캐싱.
+# 폰트, 효과음 등 리소스 로딩과 캐싱.
 
 import glob
 import os
@@ -8,6 +8,7 @@ import pico2d
 import config
 
 _font_cache = {}
+_sound_cache = {}
 
 
 def _font_path():
@@ -28,3 +29,16 @@ def draw_text_center(font, x, y, text, color=(255, 255, 255), size=20):
     """대략적인 가운데 정렬. (pico2d Font는 왼쪽 기준이므로 글자 수로 폭을 추정한다)"""
     width = sum(size if ord(ch) > 0x7F else size * 0.55 for ch in text)
     font.draw(x - width / 2, y, text, color)
+
+
+def play_sound(name, volume=64):
+    """resource/sound/<name> 효과음을 재생한다. 오디오 장치가 없거나 파일이 없으면 조용히 무시한다."""
+    if name not in _sound_cache:
+        try:
+            wav = pico2d.load_wav(os.path.join(config.SOUND_DIR, name))
+            wav.set_volume(volume)
+        except Exception:
+            wav = None
+        _sound_cache[name] = wav
+    if _sound_cache[name] is not None:
+        _sound_cache[name].play()
