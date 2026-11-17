@@ -46,7 +46,9 @@ class Fuse:
         self.timer = 0.0
 
     def enter(self, e):
-        self.timer = config.BOMBER_FUSE_TIME
+        # 이벤트 값으로 지연 시간이 오면(연쇄 폭발) 그 값을, 아니면 기본 점화 시간을 쓴다.
+        delay = e[1] if e[0] == 'IGNITE' and e[1] is not None else config.BOMBER_FUSE_TIME
+        self.timer = delay
 
     def exit(self, e):
         pass
@@ -67,6 +69,7 @@ class Bomber(Enemy):
     def __init__(self, x, y, target):
         super().__init__(x, y, target, config.BOMBER_HP, config.BOMBER_SPEED, config.BOMBER_SIZE)
         self.ignited = False   # 이미 점화되었는지 (중복 점화/중복 폭발 방지)
+        self.chain = 0         # 이 폭발형이 만들 폭발의 연쇄 단계
 
         self.CHASE = Chase(self)
         self.FUSE = Fuse(self)
@@ -75,11 +78,14 @@ class Bomber(Enemy):
             self.FUSE: {},
         })
 
-    def ignite(self):
+    def ignite(self, chain=0, delay=None):
+        """점화한다. 폭발에 휘말린 경우 chain(연쇄 단계)과 delay(연쇄 지연)가 주어진다."""
         if self.ignited or self.dead:
             return
         self.ignited = True
-        self.state_machine.handle_state_event(('IGNITE', None))
+        self.chain = chain
+        self.last_hit_chain = chain - 1 if chain >= 1 else None
+        self.state_machine.handle_state_event(('IGNITE', delay))
 
     def die(self):
         # 폭발형은 체력이 0이 되면 바로 사라지지 않고 점화된다.
@@ -88,7 +94,7 @@ class Bomber(Enemy):
     def explode(self):
         if self.dead:
             return
-        Explosion.spawn(self.x, self.y)
+        Explosion.spawn(self.x, self.y, self.chain)
         self.dead = True
         game_world.remove_object(self)
 

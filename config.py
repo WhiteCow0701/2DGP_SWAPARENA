@@ -44,6 +44,8 @@ EXPLOSION_RANGE = 80            # 폭발 중심에서 사각형 범위 반경(px
 EXPLOSION_DAMAGE_ENEMY = 3      # (초안 값)
 EXPLOSION_DAMAGE_PLAYER = 1     # (초안 값)
 EXPLOSION_TIME = 0.35           # 폭발 연출이 남아 있는 시간(초). 피해 판정은 생성 프레임에 한 번만
+CHAIN_DELAY = 0.1               # 폭발에 휘말린 폭발형이 터지기까지의 지연(초) (초안 값, 연쇄가 눈에 보이도록)
+CHAIN_TEXT_TIME = 0.8           # 'CHAIN xN' 표시 시간(초)
 
 # ---------------------------------------------------------------- 적 공통: 적끼리 충돌
 ENEMY_COLLISION_DAMAGE = 1      # 적끼리 부딪혔을 때 피해량 (초안 값)

@@ -25,6 +25,7 @@ class Enemy:
         self.hit_flash = 0.0          # 남은 피격 번쩍임 시간(초)
         self.kb_vx = self.kb_vy = 0.0 # 넉백 속도
         self.kb_time = 0.0            # 남은 넉백 시간(초)
+        self.last_hit_chain = None    # 마지막으로 맞은 폭발의 연쇄 단계 (None이면 폭발 외 피해)
 
     # ------------------------------------------------------------ 이동
     def move_toward(self, tx, ty, speed):
@@ -93,6 +94,7 @@ class Enemy:
         """다른 적과 부딪혔을 때. 면역 중이 아니면 피해를 입고 넉백된다."""
         if self.collision_immune <= 0:
             self.collision_immune = config.ENEMY_COLLISION_IMMUNE
+            self.last_hit_chain = None
             self.take_damage(config.ENEMY_COLLISION_DAMAGE)
             if not self.dead:
                 self.start_knockback(other.x, other.y)
