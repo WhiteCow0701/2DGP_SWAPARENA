@@ -32,12 +32,14 @@ def draw_text_center(font, x, y, text, color=(255, 255, 255), size=20):
 
 
 def play_sound(name, volume=64):
-    """resource/sound/<name> 효과음을 재생한다. 오디오 장치가 없거나 파일이 없으면 조용히 무시한다."""
+    """resource/sound/<name> 효과음을 재생한다. 오디오 장치가 없거나 파일이 없으면 경고만 출력하고 넘어간다."""
     if name not in _sound_cache:
+        path = os.path.join(config.SOUND_DIR, name)
         try:
-            wav = pico2d.load_wav(os.path.join(config.SOUND_DIR, name))
+            wav = pico2d.load_wav(path)
             wav.set_volume(volume)
-        except Exception:
+        except Exception as e:
+            print(f'[sound] 효과음을 불러오지 못했습니다: {path} ({e!r})')
             wav = None
         _sound_cache[name] = wav
     if _sound_cache[name] is not None:
