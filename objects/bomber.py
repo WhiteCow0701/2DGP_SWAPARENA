@@ -1,0 +1,101 @@
+# 폭발형 (Bomber): 추격형보다 느리게 플레이어를 쫓다가, 조건을 만족하면 점화 후 폭발한다.
+#
+# 폭발 조건: 플레이어와 접촉 / 다른 적과 충돌해 체력 0 / 다른 폭발에 휘말림
+# 상태: Chase -> Fuse -> (Explode: Explosion 생성 후 자신 제거)
+
+from pico2d import draw_circle
+
+import config
+import game_framework
+import game_world
+from objects.enemy import Enemy
+from objects.explosion import Explosion
+from state_machine import StateMachine
+
+
+def ignite_event(e):
+    return e[0] == 'IGNITE'
+
+
+class Chase:
+    def __init__(self, enemy):
+        self.enemy = enemy
+
+    def enter(self, e):
+        pass
+
+    def exit(self, e):
+        pass
+
+    def do(self):
+        en = self.enemy
+        en.move_toward(en.target.x, en.target.y, en.speed)
+
+    def draw(self):
+        en = self.enemy
+        draw_circle(en.x, en.y, int(en.half), *en.body_color((240, 150, 40)), filled=True)
+        draw_circle(en.x, en.y, int(en.half * 0.45), 60, 30, 10, filled=True)
+        draw_circle(en.x, en.y, int(en.half), 255, 220, 150)
+
+
+class Fuse:
+    """이동 정지, 점멸 표시. 점화 시간이 지나면 폭발한다."""
+
+    def __init__(self, enemy):
+        self.enemy = enemy
+        self.timer = 0.0
+
+    def enter(self, e):
+        self.timer = config.BOMBER_FUSE_TIME
+
+    def exit(self, e):
+        pass
+
+    def do(self):
+        self.timer -= game_framework.frame_time
+        if self.timer <= 0:
+            self.enemy.explode()
+
+    def draw(self):
+        en = self.enemy
+        blink = int(self.timer * 60) % 2 == 0
+        color = (255, 255, 255) if blink else (255, 80, 40)
+        draw_circle(en.x, en.y, int(en.half * 1.15), *color, filled=True)
+
+
+class Bomber(Enemy):
+    def __init__(self, x, y, target):
+        super().__init__(x, y, target, config.BOMBER_HP, config.BOMBER_SPEED, config.BOMBER_SIZE)
+        self.ignited = False   # 이미 점화되었는지 (중복 점화/중복 폭발 방지)
+
+        self.CHASE = Chase(self)
+        self.FUSE = Fuse(self)
+        self.state_machine = StateMachine(self.CHASE, {
+            self.CHASE: {ignite_event: self.FUSE},
+            self.FUSE: {},
+        })
+
+    def ignite(self):
+        if self.ignited or self.dead:
+            return
+        self.ignited = True
+        self.state_machine.handle_state_event(('IGNITE', None))
+
+    def die(self):
+        # 폭발형은 체력이 0이 되면 바로 사라지지 않고 점화된다.
+        self.ignite()
+
+    def explode(self):
+        if self.dead:
+            return
+        Explosion.spawn(self.x, self.y)
+        self.dead = True
+        game_world.remove_object(self)
+
+    def handle_collision(self, group, other):
+        if self.dead:
+            return
+        if group == 'player:enemy':
+            self.ignite()
+        else:
+            super().handle_collision(group, other)

@@ -33,6 +33,18 @@ CHASER_SIZE = 28
 CHASER_SPEED = 110          # px/s (초안 값)
 CHASER_HP = 2               # (초안 값)
 
+# ---------------------------------------------------------------- 폭발형 (Bomber)
+BOMBER_SIZE = 30
+BOMBER_SPEED = 75           # 추격형보다 느리게 (초안 값)
+BOMBER_HP = 1               # (초안 값)
+BOMBER_FUSE_TIME = 0.1      # 점화 후 폭발까지 시간(초) (초안 값)
+
+# ---------------------------------------------------------------- 폭발 (Explosion)
+EXPLOSION_RANGE = 80            # 폭발 중심에서 사각형 범위 반경(px) (초안 값)
+EXPLOSION_DAMAGE_ENEMY = 3      # (초안 값)
+EXPLOSION_DAMAGE_PLAYER = 1     # (초안 값)
+EXPLOSION_TIME = 0.35           # 폭발 연출이 남아 있는 시간(초). 피해 판정은 생성 프레임에 한 번만
+
 # ---------------------------------------------------------------- 적 공통: 적끼리 충돌
 ENEMY_COLLISION_DAMAGE = 1      # 적끼리 부딪혔을 때 피해량 (초안 값)
 ENEMY_COLLISION_IMMUNE = 0.5    # 충돌 후 충돌 피해 면역 시간(초) (초안 값)

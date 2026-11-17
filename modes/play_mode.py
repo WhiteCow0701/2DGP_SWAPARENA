@@ -26,6 +26,7 @@ def init():
     game_world.add_object(player, config.LAYER_PLAYER)
 
     game_world.add_collision_pair('player:enemy', player, None)
+    game_world.add_collision_pair('explosion:player', None, player)
     spawner = Spawner(player, on_spawn=register_enemy)
 
 
@@ -33,6 +34,7 @@ def register_enemy(enemy):
     """새로 생성된 적을 충돌 그룹에 등록한다."""
     game_world.add_collision_pair('player:enemy', None, enemy)
     game_world.add_self_collision_group('enemy:enemy', enemy)
+    game_world.add_collision_pair('explosion:enemy', None, enemy)
 
 
 def finish():
