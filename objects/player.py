@@ -231,6 +231,8 @@ class Player:
         self.x, self.y, target.x, target.y = target.x, target.y, self.x, self.y
         self.swap_cooldown = config.SWAP_COOLDOWN
         self.invincible = max(self.invincible, config.SWAP_INVINCIBLE_TIME)
+        # 스왑된 적은 근처의 가장 큰 적 무리 쪽으로 돌격한다.
+        target.launch_to_crowd()
         return True
 
     # ------------------------------------------------------------ 갱신 / 그리기

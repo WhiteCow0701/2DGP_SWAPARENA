@@ -1,14 +1,43 @@
 # 모든 적의 기본 클래스.
-# 위치, 체력, 속도, 충돌 피해 면역 타이머, 넉백, 바운딩 박스, 피해 처리를 공통으로 담당한다.
+# 위치, 체력, 속도, 충돌 피해 면역 타이머, 넉백, 스왑 돌격, 바운딩 박스, 피해 처리를 공통으로 담당한다.
 
 import math
 import random
 
-from pico2d import draw_rectangle, clamp
+from pico2d import draw_rectangle, draw_line, clamp
 
 import config
 import game_framework
 import game_world
+
+
+def launch_event(e):
+    return e[0] == 'LAUNCH'
+
+
+class Launched:
+    """스왑된 직후, 가장 큰 적 무리 쪽으로 빠르게 직선 돌격하는 상태. (모든 적 공용)"""
+
+    def __init__(self, enemy):
+        self.enemy = enemy
+
+    def enter(self, e):
+        pass
+
+    def exit(self, e):
+        pass
+
+    def do(self):
+        en = self.enemy
+        if not en.apply_launch():
+            en.on_launch_end()
+
+    def draw(self):
+        en = self.enemy
+        # 진행 반대 방향으로 잔상 선
+        tail = en.half + 24
+        draw_line(en.x - en.launch_dx * tail, en.y - en.launch_dy * tail, en.x, en.y, 255, 230, 120)
+        en.draw_body()
 
 
 class Enemy:
@@ -26,6 +55,8 @@ class Enemy:
         self.kb_vx = self.kb_vy = 0.0 # 넉백 속도
         self.kb_time = 0.0            # 남은 넉백 시간(초)
         self.last_hit_chain = None    # 마지막으로 맞은 폭발의 연쇄 단계 (None이면 폭발 외 피해)
+        self.launch_dx = self.launch_dy = 0.0  # 돌격 방향 (단위 벡터)
+        self.launch_left = 0.0                 # 남은 돌격 거리(px)
 
     # ------------------------------------------------------------ 이동
     def move_toward(self, tx, ty, speed):
@@ -63,6 +94,65 @@ class Enemy:
         self.clamp_to_arena()
         self.kb_time -= dt
         return self.kb_time > 0
+
+    # ------------------------------------------------------------ 스왑 돌격
+    def find_crowd_center(self):
+        """근처 적들 중 가장 많은 적이 모여 있는 무리의 중심을 찾는다. 없으면 None.
+
+        각 적을 기준으로 CROWD_RADIUS 안의 적 수를 세어 가장 많은 무리를 고르고,
+        수가 같으면 가까운 무리를 고른다. 무리 구성원들의 평균 위치를 돌려준다.
+        """
+        r2 = config.LAUNCH_SEARCH_RADIUS ** 2
+        others = [e for e in game_world.objects_at(config.LAYER_ENEMY)
+                  if e is not self and not e.dead and e.is_on_screen()
+                  and (e.x - self.x) ** 2 + (e.y - self.y) ** 2 <= r2]
+        if not others:
+            return None
+
+        crowd_r2 = config.CROWD_RADIUS ** 2
+        best_key, best_members = None, None
+        for c in others:
+            members = [e for e in others if (e.x - c.x) ** 2 + (e.y - c.y) ** 2 <= crowd_r2]
+            key = (len(members), -((c.x - self.x) ** 2 + (c.y - self.y) ** 2))
+            if best_key is None or key > best_key:
+                best_key, best_members = key, members
+
+        n = len(best_members)
+        return sum(e.x for e in best_members) / n, sum(e.y for e in best_members) / n
+
+    def launch_to_crowd(self):
+        """가장 큰 무리 쪽으로 돌격을 시작한다. 근처에 다른 적이 없으면 False."""
+        center = self.find_crowd_center()
+        if center is None:
+            return False
+        tx, ty = center
+        dx, dy = tx - self.x, ty - self.y
+        dist = math.hypot(dx, dy)
+        if dist < 1:
+            return False
+        self.launch_dx, self.launch_dy = dx / dist, dy / dist
+        self.launch_left = dist
+        self.collision_immune = 0.0   # 도착한 무리와 확실히 충돌 피해가 나도록 면역 해제
+        self.kb_time = 0.0
+        self.state_machine.handle_state_event(('LAUNCH', None))
+        return True
+
+    def apply_launch(self):
+        """돌격 방향으로 이동한다. 목표 지점에 도착하면 False."""
+        step = min(config.LAUNCH_SPEED * game_framework.frame_time, self.launch_left)
+        self.x += self.launch_dx * step
+        self.y += self.launch_dy * step
+        self.launch_left -= step
+        self.clamp_to_arena()
+        return self.launch_left > 0
+
+    def on_launch_end(self):
+        """무리에 도착했을 때. 기본은 다시 추격 상태로 돌아간다."""
+        self.state_machine.handle_state_event(('TIME_OUT', None))
+
+    def draw_body(self):
+        """기본 모습. 하위 클래스에서 구현한다."""
+        pass
 
     def separate_from(self, other):
         """겹친 만큼의 절반을 밀어낸다. (상대도 같은 처리를 하므로 합쳐서 완전히 분리된다)"""

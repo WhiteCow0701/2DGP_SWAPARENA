@@ -2,15 +2,16 @@
 #
 # 폭발 조건: 플레이어와 접촉 / 다른 적과 충돌해 체력 0 / 다른 폭발에 휘말림
 # 상태: Chase -> Fuse -> (Explode: Explosion 생성 후 자신 제거)
+#       Chase -> Launched(스왑 후 무리로 돌격) -> 부딪히거나 도착하면 Fuse
 
 from pico2d import draw_circle
 
 import config
 import game_framework
 import game_world
-from objects.enemy import Enemy
+from objects.enemy import Enemy, Launched, launch_event
 from objects.explosion import Explosion
-from state_machine import StateMachine
+from state_machine import StateMachine, time_out
 
 
 def ignite_event(e):
@@ -32,10 +33,7 @@ class Chase:
         en.move_toward(en.target.x, en.target.y, en.speed)
 
     def draw(self):
-        en = self.enemy
-        draw_circle(en.x, en.y, int(en.half), *en.body_color((240, 150, 40)), filled=True)
-        draw_circle(en.x, en.y, int(en.half * 0.45), 60, 30, 10, filled=True)
-        draw_circle(en.x, en.y, int(en.half), 255, 220, 150)
+        self.enemy.draw_body()
 
 
 class Fuse:
@@ -73,10 +71,24 @@ class Bomber(Enemy):
 
         self.CHASE = Chase(self)
         self.FUSE = Fuse(self)
+        self.LAUNCHED = Launched(self)
         self.state_machine = StateMachine(self.CHASE, {
-            self.CHASE: {ignite_event: self.FUSE},
+            self.CHASE: {ignite_event: self.FUSE, launch_event: self.LAUNCHED},
+            self.LAUNCHED: {ignite_event: self.FUSE, time_out: self.CHASE},
             self.FUSE: {},
         })
+
+    def draw_body(self):
+        draw_circle(self.x, self.y, int(self.half), *self.body_color((240, 150, 40)), filled=True)
+        draw_circle(self.x, self.y, int(self.half * 0.45), 60, 30, 10, filled=True)
+        draw_circle(self.x, self.y, int(self.half), 255, 220, 150)
+
+    def on_launch_end(self):
+        # 무리 한가운데에 도착하면 부딪히지 않았더라도 점화해 폭발이 잘 일어나게 한다.
+        if config.LAUNCHED_BOMBER_IGNITE:
+            self.ignite()
+        else:
+            super().on_launch_end()
 
     def ignite(self, chain=0, delay=None):
         """점화한다. 폭발에 휘말린 경우 chain(연쇄 단계)과 delay(연쇄 지연)가 주어진다."""

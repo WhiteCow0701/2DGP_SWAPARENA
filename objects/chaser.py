@@ -4,7 +4,7 @@
 from pico2d import draw_circle
 
 import config
-from objects.enemy import Enemy
+from objects.enemy import Enemy, Launched, launch_event
 from state_machine import StateMachine, time_out
 
 
@@ -32,7 +32,7 @@ class Chase:
         en.move_toward(en.target.x, en.target.y, en.speed)
 
     def draw(self):
-        draw_chaser(self.enemy, (230, 70, 70))
+        self.enemy.draw_body()
 
 
 class Knockback:
@@ -59,7 +59,14 @@ class Chaser(Enemy):
         super().__init__(x, y, target, config.CHASER_HP, config.CHASER_SPEED, config.CHASER_SIZE)
         self.CHASE = Chase(self)
         self.KNOCKBACK = Knockback(self)
+        self.LAUNCHED = Launched(self)
         self.state_machine = StateMachine(self.CHASE, {
-            self.CHASE: {knockback_event: self.KNOCKBACK},
-            self.KNOCKBACK: {time_out: self.CHASE, knockback_event: self.KNOCKBACK},
+            self.CHASE: {knockback_event: self.KNOCKBACK, launch_event: self.LAUNCHED},
+            self.KNOCKBACK: {time_out: self.CHASE, knockback_event: self.KNOCKBACK,
+                             launch_event: self.LAUNCHED},
+            # 돌격 중 다른 적과 부딪히면 피해를 입고 넉백된다.
+            self.LAUNCHED: {time_out: self.CHASE, knockback_event: self.KNOCKBACK},
         })
+
+    def draw_body(self):
+        draw_chaser(self, (230, 70, 70))
