@@ -61,9 +61,8 @@ def update():
     game_world.update()
     game_world.handle_collisions()
 
-    # 1주차 임시 규칙: 적과 접촉하면 바로 게임오버. (2주차에 체력/피격/무적으로 교체)
-    # 충돌 순회 도중 월드를 비우지 않도록, 판정이 모두 끝난 뒤 전환한다.
-    if player.touched_enemy:
+    # 사망 연출이 끝나면 게임오버. 충돌 순회 도중 월드를 비우지 않도록 갱신이 모두 끝난 뒤 전환한다.
+    if player.death_finished:
         game_over()
 
 
@@ -75,14 +74,15 @@ def draw():
 
 
 def draw_hud():
-    """임시 HUD: 생존 시간과 스왑 상태. (정식 UI는 3주차)"""
+    """임시 HUD: 체력, 생존 시간, 스왑 상태. (정식 UI는 3주차)"""
     font = resource.get_font(20)
     top = config.SCREEN_H - 24
-    font.draw(16, top, f'TIME  {elapsed_time:6.1f}', (230, 230, 240))
+    font.draw(16, top, f'HP    {player.hp} / {config.PLAYER_HP}', (255, 120, 120))
+    font.draw(16, top - 28, f'TIME  {elapsed_time:6.1f}', (230, 230, 240))
     if player.can_swap():
-        font.draw(16, top - 28, 'SWAP  READY', (255, 220, 90))
+        font.draw(16, top - 56, 'SWAP  READY', (255, 220, 90))
     else:
-        font.draw(16, top - 28, f'SWAP  {player.swap_cooldown:.1f}s', (140, 170, 220))
+        font.draw(16, top - 56, f'SWAP  {player.swap_cooldown:.1f}s', (140, 170, 220))
 
 
 def game_over():

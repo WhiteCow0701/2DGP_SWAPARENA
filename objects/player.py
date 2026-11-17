@@ -1,5 +1,5 @@
-# 플레이어: 8방향 이동, Idle / Run 상태, 스왑.
-# (Hit / Dead 상태와 체력은 2주차에 추가)
+# 플레이어: 8방향 이동, 스왑, 체력과 무적.
+# 상태: Idle / Run / Hit / Dead
 #
 # 스왑은 순간적으로 끝나는 동작이므로 별도 상태로 두지 않고,
 # 어느 상태에서든 쿨타임만 충족하면 실행되는 행동으로 처리한다. (PRD 7-3)
@@ -11,7 +11,15 @@ from pico2d import *
 import config
 import game_framework
 import game_world
-from state_machine import StateMachine, move_event, stop_event
+from state_machine import StateMachine, move_event, stop_event, time_out
+
+
+def hit_event(e):
+    return e[0] == 'HIT'
+
+
+def die_event(e):
+    return e[0] == 'DIE'
 
 # 방향키와 WASD를 (dx, dy)로 매핑
 KEY_DIR = {
@@ -57,14 +65,7 @@ class Run:
     def do(self):
         p = self.player
         p.anim_time += game_framework.frame_time
-        dx, dy = p.move_dir()
-        length = math.hypot(dx, dy)
-        if length > 0:
-            dist = config.PLAYER_SPEED * game_framework.frame_time
-            p.x += dx / length * dist
-            p.y += dy / length * dist
-        p.x = clamp(p.half, p.x, config.SCREEN_W - p.half)
-        p.y = clamp(p.half, p.y, config.SCREEN_H - p.half)
+        p.move()
 
     def draw(self):
         p = self.player
@@ -78,13 +79,72 @@ class Run:
             draw_line(p.x, p.y, ex, ey, 255, 255, 255)
 
 
+class Hit:
+    """피격 직후. 무적이며 깜빡인다. 이동은 가능하다."""
+
+    def __init__(self, player):
+        self.player = player
+        self.timer = 0.0
+
+    def enter(self, e):
+        self.timer = config.HIT_INVINCIBLE_TIME
+        p = self.player
+        p.invincible = max(p.invincible, config.HIT_INVINCIBLE_TIME)
+
+    def exit(self, e):
+        pass
+
+    def do(self):
+        p = self.player
+        p.move()
+        self.timer -= game_framework.frame_time
+        if self.timer <= 0:
+            p.state_machine.handle_state_event(('TIME_OUT', None))
+            # 이동 키를 누르고 있었다면 바로 Run으로 이어간다.
+            if p.move_dir() != (0, 0):
+                p.state_machine.handle_state_event(('MOVE', None))
+
+    def draw(self):
+        p = self.player
+        p.draw_body(p.half, (255, 110, 110))
+
+
+class Dead:
+    """입력을 무시하고 사망 연출(점점 작아짐) 후 게임오버로 넘어간다."""
+
+    def __init__(self, player):
+        self.player = player
+        self.timer = 0.0
+
+    def enter(self, e):
+        self.timer = config.PLAYER_DEATH_TIME
+        self.player.pressed.clear()
+        self.player.swap_trail = None
+
+    def exit(self, e):
+        pass
+
+    def do(self):
+        self.timer -= game_framework.frame_time
+        if self.timer <= 0:
+            self.player.death_finished = True
+
+    def draw(self):
+        p = self.player
+        ratio = max(0.0, self.timer / config.PLAYER_DEATH_TIME)
+        if ratio > 0:
+            p.draw_body(p.half * ratio, (120, 120, 140))
+
+
 class Player:
     def __init__(self, x=config.SCREEN_W / 2, y=config.SCREEN_H / 2):
         self.x, self.y = x, y
         self.half = config.PLAYER_SIZE / 2
         self.anim_time = 0.0
         self.pressed = []  # 눌려 있는 방향키 (동시 입력 처리용)
-        self.touched_enemy = False
+
+        self.hp = config.PLAYER_HP
+        self.death_finished = False  # 사망 연출이 끝나면 True -> play_mode가 게임오버로 전환
 
         self.swap_cooldown = 0.0    # 남은 스왑 쿨타임(초). 0이면 사용 가능
         self.invincible = 0.0       # 남은 무적 시간(초)
@@ -92,10 +152,18 @@ class Player:
 
         self.IDLE = Idle(self)
         self.RUN = Run(self)
+        self.HIT = Hit(self)
+        self.DEAD = Dead(self)
         self.state_machine = StateMachine(self.IDLE, {
-            self.IDLE: {move_event: self.RUN},
-            self.RUN: {stop_event: self.IDLE},
+            self.IDLE: {move_event: self.RUN, hit_event: self.HIT},
+            self.RUN: {stop_event: self.IDLE, hit_event: self.HIT},
+            self.HIT: {time_out: self.IDLE, die_event: self.DEAD},
+            self.DEAD: {},
         })
+
+    @property
+    def is_dead(self):
+        return self.state_machine.cur_state is self.DEAD
 
     # ------------------------------------------------------------ 입력
     def move_dir(self):
@@ -103,7 +171,20 @@ class Player:
         dy = sum(KEY_DIR[k][1] for k in self.pressed)
         return dx, dy
 
+    def move(self):
+        dx, dy = self.move_dir()
+        length = math.hypot(dx, dy)
+        if length > 0:
+            dist = config.PLAYER_SPEED * game_framework.frame_time
+            self.x += dx / length * dist
+            self.y += dy / length * dist
+        self.x = clamp(self.half, self.x, config.SCREEN_W - self.half)
+        self.y = clamp(self.half, self.y, config.SCREEN_H - self.half)
+
     def handle_event(self, event):
+        if self.is_dead:
+            return  # 사망 중에는 입력 무시
+
         if event.type == SDL_KEYDOWN and event.key == SDLK_SPACE:
             self.try_swap()
             return
@@ -140,7 +221,7 @@ class Player:
 
     def try_swap(self):
         """스왑에 성공하면 True. 쿨타임 중이거나 적이 없으면 아무 일도 일어나지 않는다."""
-        if not self.can_swap():
+        if self.is_dead or not self.can_swap():
             return False
         target = self.find_nearest_enemy()
         if target is None:
@@ -169,11 +250,12 @@ class Player:
             x1, y1, x2, y2, _ = self.swap_trail
             draw_line(x1, y1, x2, y2, 255, 230, 120)
 
-        # 무적 중에는 깜빡임 표시
-        if self.invincible <= 0 or int(self.invincible * 20) % 2 == 0:
+        # 무적 중에는 깜빡임 표시 (사망 연출은 깜빡이지 않음)
+        if self.is_dead or self.invincible <= 0 or int(self.invincible * 20) % 2 == 0:
             self.state_machine.draw()
 
-        self.draw_cooldown_gauge()
+        if not self.is_dead:
+            self.draw_cooldown_gauge()
         if game_world.show_bb:
             draw_rectangle(*self.get_bb())
 
@@ -194,6 +276,17 @@ class Player:
     def get_bb(self):
         return self.x - self.half, self.y - self.half, self.x + self.half, self.y + self.half
 
+    # ------------------------------------------------------------ 피해
+    def take_hit(self, amount=1):
+        """피해를 입으면 True. 무적 중이거나 이미 사망했으면 무시한다."""
+        if self.is_dead or self.invincible > 0:
+            return False
+        self.hp = max(0, self.hp - amount)
+        self.state_machine.handle_state_event(('HIT', None))
+        if self.hp <= 0:
+            self.state_machine.handle_state_event(('DIE', None))
+        return True
+
     def handle_collision(self, group, other):
-        if group == 'player:enemy' and self.invincible <= 0:
-            self.touched_enemy = True
+        if group == 'player:enemy':
+            self.take_hit(1)
