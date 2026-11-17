@@ -7,6 +7,10 @@ import sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
 
+# SDL 기본 오디오 방식(WASAPI)으로는 효과음이 들리지 않는 PC가 있어 DirectSound를 사용한다.
+# (pico2d를 import하기 전에 설정해야 한다. 환경 변수로 이미 지정했다면 그 값을 따른다.)
+os.environ.setdefault('SDL_AUDIODRIVER', 'directsound')
+
 from pico2d import open_canvas, close_canvas
 
 import config
