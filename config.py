@@ -54,10 +54,22 @@ KNOCKBACK_SPEED = 320           # 넉백 초기 속도 px/s (초안 값)
 KNOCKBACK_TIME = 0.2            # 넉백 지속 시간(초) (초안 값)
 HIT_FLASH_TIME = 0.1            # 피해를 입었을 때 하얗게 번쩍이는 시간(초)
 
-# ---------------------------------------------------------------- 스폰 (1주차 임시: 고정 간격)
-SPAWN_INTERVAL = 2.0        # 초 (초안 값)
+# ---------------------------------------------------------------- 스폰 (PRD 4-5, 모두 초안 값)
+# (시작 시간(초), 스폰 간격(초), 등장 적 종류)
+SPAWN_TABLE = [
+    (0,  2.0, ('chaser',)),
+    (30, 1.6, ('chaser', 'bomber')),
+    (60, 1.2, ('chaser', 'bomber', 'dasher')),
+]
+SPAWN_LATE_START = 120      # 이 시간 이후부터 스폰 간격이 계속 줄어든다
+SPAWN_LATE_STEP_TIME = 30   # 몇 초마다
+SPAWN_LATE_STEP = 0.1       # 몇 초씩 줄일지
+SPAWN_INTERVAL_MIN = 0.5    # 최소 스폰 간격
+SPAWN_WEIGHTS = {'chaser': 6, 'bomber': 2, 'dasher': 2}  # 등장 비율 (추격형이 대부분)
+
 SPAWN_MARGIN = 20           # 화면 가장자리에서 안쪽으로 떨어진 거리(px)
-MAX_ENEMIES = 40            # 동시 존재 가능한 적 수 상한 (초안 값)
+SPAWN_SAFE_DISTANCE = 160   # 플레이어와 이 거리 안쪽에는 생성하지 않는다(px)
+MAX_ENEMIES = 40            # 동시 존재 가능한 적 수 상한
 
 # ---------------------------------------------------------------- 리소스
 FONT_DIR = os.path.join(BASE_DIR, 'resource', 'font')

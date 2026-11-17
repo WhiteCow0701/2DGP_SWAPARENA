@@ -1,13 +1,47 @@
-# 적 생성기.
-# 1주차: 고정 간격으로 화면 가장자리에 추격형만 생성한다.
-# (경과 시간에 따른 스폰 간격 감소와 적 종류 추가는 2주차에 구현)
+# 시간 기반 적 생성기. (PRD 4-5)
+#
+# 경과 시간에 따라 스폰 간격이 짧아지고 등장하는 적 종류가 늘어난다.
+#   0 ~ 30초    : 2.0초 간격, 추격형
+#   30 ~ 60초   : 1.6초 간격, 추격형 + 폭발형
+#   60 ~ 120초  : 1.2초 간격, 추격형 + 폭발형 + 돌진형
+#   120초 이후  : 30초마다 0.1초씩 감소, 최소 0.5초
+# 수치는 모두 config.py에서 조정한다.
 
+import math
 import random
 
 import config
 import game_framework
 import game_world
+from objects.bomber import Bomber
 from objects.chaser import Chaser
+
+# 적 종류 이름 -> 클래스. 아직 구현되지 않은 종류(돌진형, 3주차)는 스폰 후보에서 빠진다.
+ENEMY_CLASSES = {
+    'chaser': Chaser,
+    'bomber': Bomber,
+}
+
+
+def spawn_interval(t):
+    """경과 시간 t(초)에서의 스폰 간격."""
+    interval = config.SPAWN_TABLE[0][1]
+    for start, iv, _ in config.SPAWN_TABLE:
+        if t >= start:
+            interval = iv
+    if t >= config.SPAWN_LATE_START:
+        steps = int((t - config.SPAWN_LATE_START) // config.SPAWN_LATE_STEP_TIME)
+        interval -= steps * config.SPAWN_LATE_STEP
+    return max(config.SPAWN_INTERVAL_MIN, interval)
+
+
+def enemy_kinds(t):
+    """경과 시간 t(초)에 등장할 수 있는 적 종류 중 구현된 것들."""
+    kinds = config.SPAWN_TABLE[0][2]
+    for start, _, ks in config.SPAWN_TABLE:
+        if t >= start:
+            kinds = ks
+    return [k for k in kinds if k in ENEMY_CLASSES]
 
 
 def random_edge_position():
@@ -27,21 +61,36 @@ class Spawner:
     def __init__(self, target, on_spawn=None):
         self.target = target
         self.on_spawn = on_spawn      # 생성된 적을 충돌 그룹 등에 등록하기 위한 콜백
+        self.elapsed = 0.0
         self.timer = 0.0
 
     def update(self):
-        self.timer += game_framework.frame_time
-        if self.timer < config.SPAWN_INTERVAL:
+        dt = game_framework.frame_time
+        self.elapsed += dt
+        self.timer += dt
+
+        interval = spawn_interval(self.elapsed)
+        if self.timer < interval:
             return
-        self.timer -= config.SPAWN_INTERVAL
+        self.timer -= interval
 
         if len(game_world.objects_at(config.LAYER_ENEMY)) >= config.MAX_ENEMIES:
             return
-        self.spawn()
+        kinds = enemy_kinds(self.elapsed)
+        weights = [config.SPAWN_WEIGHTS.get(k, 1) for k in kinds]
+        self.spawn(random.choices(kinds, weights)[0])
 
-    def spawn(self):
-        x, y = random_edge_position()
-        enemy = Chaser(x, y, self.target)
+    def safe_edge_position(self):
+        """플레이어 바로 옆에 생기지 않도록 몇 번 다시 뽑는다."""
+        for _ in range(10):
+            x, y = random_edge_position()
+            if math.hypot(x - self.target.x, y - self.target.y) >= config.SPAWN_SAFE_DISTANCE:
+                return x, y
+        return x, y
+
+    def spawn(self, kind='chaser'):
+        x, y = self.safe_edge_position()
+        enemy = ENEMY_CLASSES[kind](x, y, self.target)
         game_world.add_object(enemy, config.LAYER_ENEMY)
         if self.on_spawn:
             self.on_spawn(enemy)
