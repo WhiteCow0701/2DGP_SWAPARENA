@@ -95,19 +95,29 @@ def _remove_collision_object(o):
             ol.remove(o)
 
 
+def _is_dead(o):
+    return getattr(o, 'dead', False)
+
+
+def _check_pair(group, a, b):
+    # 이번 프레임에 이미 죽은 오브젝트는 검사하지 않는다.
+    # 단, 한 쌍 안에서는 a 처리 중 a가 죽더라도 b도 반드시 처리해 피해가 대칭이 되도록 한다.
+    if _is_dead(a) or _is_dead(b):
+        return
+    if collide(a, b):
+        a.handle_collision(group, b)
+        b.handle_collision(group, a)
+
+
 def handle_collisions():
     for group, (a_list, b_list) in collision_pairs.items():
-        for a in a_list:
-            for b in b_list:
-                if collide(a, b):
-                    a.handle_collision(group, b)
-                    b.handle_collision(group, a)
+        for a in a_list[:]:
+            for b in b_list[:]:
+                _check_pair(group, a, b)
 
     for group, ol in self_collision.items():
+        ol = ol[:]
         n = len(ol)
         for i in range(n):
             for j in range(i + 1, n):
-                a, b = ol[i], ol[j]
-                if collide(a, b):
-                    a.handle_collision(group, b)
-                    b.handle_collision(group, a)
+                _check_pair(group, ol[i], ol[j])
