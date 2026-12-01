@@ -1,19 +1,28 @@
-# 게임오버 화면: 결과 표시와 재시작 안내.
-# (최종 점수, 최고 점수, 신기록 여부는 3주차 점수 시스템에서 추가)
+# 게임오버 화면: 최종 점수, 최고 점수, 신기록 여부 표시와 재시작 안내.
 
 from pico2d import *
 
 import config
 import game_framework
-from systems import resource
+from systems import resource, score
 
+final_score = 0
+kills = 0
+chain_kills = 0
 survived_time = 0.0
+high_score = 0
+new_record = False
+_blink_time = 0.0
 
 
 def init():
-    global survived_time
+    global final_score, kills, chain_kills, survived_time, high_score, new_record, _blink_time
     from modes import play_mode
-    survived_time = play_mode.elapsed_time
+    board = play_mode.score_board
+    final_score, kills, chain_kills = board.total, board.kills, board.chain_kills
+    survived_time = board.survive_time
+    high_score, new_record = score.submit(final_score)
+    _blink_time = 0.0
 
 
 def finish():
@@ -36,7 +45,8 @@ def handle_events():
 
 
 def update():
-    pass
+    global _blink_time
+    _blink_time += game_framework.frame_time
 
 
 def draw():
@@ -44,9 +54,18 @@ def draw():
     draw_rectangle(0, 0, config.SCREEN_W, config.SCREEN_H, 34, 16, 20, filled=True)
 
     cx, cy = config.SCREEN_W // 2, config.SCREEN_H // 2
-    resource.draw_text_center(resource.get_font(72), cx, cy + 100, 'GAME OVER', (255, 90, 90), 72)
-    resource.draw_text_center(resource.get_font(28), cx, cy + 10,
-                              f'생존 시간: {survived_time:.1f}초', (255, 255, 255), 28)
-    resource.draw_text_center(resource.get_font(22), cx, cy - 80,
+    resource.draw_text_center(resource.get_font(72), cx, cy + 170, 'GAME OVER', (255, 90, 90), 72)
+
+    resource.draw_text_center(resource.get_font(40), cx, cy + 75, f'SCORE  {final_score}', (255, 255, 255), 40)
+    if new_record:
+        if int(_blink_time * 3) % 2 == 0:
+            resource.draw_text_center(resource.get_font(28), cx, cy + 25, 'NEW RECORD!', (255, 220, 90), 28)
+    else:
+        resource.draw_text_center(resource.get_font(26), cx, cy + 25, f'BEST  {high_score}', (255, 220, 90), 26)
+
+    detail = f'생존 {survived_time:.1f}초    처치 {kills}    연쇄 처치 {chain_kills}'
+    resource.draw_text_center(resource.get_font(22), cx, cy - 30, detail, (200, 200, 210), 22)
+
+    resource.draw_text_center(resource.get_font(22), cx, cy - 120,
                               'Enter / Space: 재시작    T: 타이틀    ESC: 종료', (200, 200, 210), 22)
     update_canvas()

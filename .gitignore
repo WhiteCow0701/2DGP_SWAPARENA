@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SWAP ARENA: 플레이어별 최고 점수 기록
+data/highscore.json
+data/highscore.json.tmp

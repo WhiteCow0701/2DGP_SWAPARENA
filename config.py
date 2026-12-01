@@ -95,4 +95,5 @@ SCORE_CHAIN_BONUS = 50      # 연쇄 폭발로 처치한 적 1마리당 추가
 # ---------------------------------------------------------------- 리소스
 FONT_DIR = os.path.join(BASE_DIR, 'resource', 'font')
 SOUND_DIR = os.path.join(BASE_DIR, 'resource', 'sound')
+HIGHSCORE_PATH = os.path.join(BASE_DIR, 'data', 'highscore.json')
 EXPLOSION_SOUND_VOLUME = 110  # 0 ~ 128
