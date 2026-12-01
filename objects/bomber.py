@@ -109,6 +109,7 @@ class Bomber(Enemy):
         Explosion.spawn(self.x, self.y, self.chain)
         self.dead = True
         game_world.remove_object(self)
+        self.on_killed()
 
     def handle_collision(self, group, other):
         if self.dead:

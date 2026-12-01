@@ -5,20 +5,22 @@ from pico2d import *
 import config
 import game_framework
 import game_world
-from systems import resource
+from systems import resource, score
 from objects.background import Background
 from objects.player import Player
 from systems.spawner import Spawner
 
 player = None
 spawner = None
+score_board = None   # 이번 판의 점수 (systems.score.Score)
 elapsed_time = 0.0   # 플레이 경과 시간(초)
 
 
 def init():
-    global player, spawner, elapsed_time
+    global player, spawner, score_board, elapsed_time
     elapsed_time = 0.0
     game_world.clear()
+    score_board = score.start()
 
     game_world.add_object(Background(), config.LAYER_BACKGROUND)
 
@@ -40,6 +42,7 @@ def register_enemy(enemy):
 def finish():
     global player, spawner
     game_world.clear()
+    score.current = None   # 게임오버 화면에서 쓸 수 있도록 score_board는 남겨 둔다.
     player = None
     spawner = None
 
@@ -59,6 +62,8 @@ def handle_events():
 def update():
     global elapsed_time
     elapsed_time += game_framework.frame_time
+    if not player.is_dead:
+        score_board.update(game_framework.frame_time)   # 생존 점수는 살아 있는 동안만
     spawner.update()
     game_world.update()
     game_world.handle_collisions()
@@ -80,7 +85,7 @@ def draw_hud():
     font = resource.get_font(20)
     top = config.SCREEN_H - 24
     font.draw(16, top, f'HP    {player.hp} / {config.PLAYER_HP}', (255, 120, 120))
-    font.draw(16, top - 28, f'TIME  {elapsed_time:6.1f}', (230, 230, 240))
+    font.draw(16, top - 28, f'SCORE {score_board.total}', (230, 230, 240))
     if player.can_swap():
         font.draw(16, top - 56, 'SWAP  READY', (255, 220, 90))
     else:

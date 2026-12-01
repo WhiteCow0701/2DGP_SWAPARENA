@@ -87,6 +87,11 @@ SPAWN_MARGIN = 20           # 화면 가장자리에서 안쪽으로 떨어진 �
 SPAWN_SAFE_DISTANCE = 160   # 플레이어와 이 거리 안쪽에는 생성하지 않는다(px)
 MAX_ENEMIES = 40            # 동시 존재 가능한 적 수 상한
 
+# ---------------------------------------------------------------- 점수 (PRD 4-4, 초안 값)
+SCORE_PER_SECOND = 10       # 생존 1초당
+SCORE_KILL = 100            # 적 처치 1마리당
+SCORE_CHAIN_BONUS = 50      # 연쇄 폭발로 처치한 적 1마리당 추가
+
 # ---------------------------------------------------------------- 리소스
 FONT_DIR = os.path.join(BASE_DIR, 'resource', 'font')
 SOUND_DIR = os.path.join(BASE_DIR, 'resource', 'sound')

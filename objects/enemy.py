@@ -9,6 +9,7 @@ from pico2d import draw_rectangle, draw_line, clamp
 import config
 import game_framework
 import game_world
+from systems import score
 
 
 def launch_event(e):
@@ -179,6 +180,11 @@ class Enemy:
     def die(self):
         self.dead = True
         game_world.remove_object(self)
+        self.on_killed()
+
+    def on_killed(self):
+        """처치되었을 때 점수를 더한다. (폭발형은 폭발할 때 호출)"""
+        score.on_enemy_killed(self)
 
     def collision_damage(self):
         """이 적과 부딪힌 상대가 입는 피해량. (돌진형은 돌진 중에 더 크다)"""

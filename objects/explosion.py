@@ -69,7 +69,7 @@ class Explosion:
             if hasattr(other, 'ignite'):
                 other.ignite(chain=self.chain + 1, delay=config.CHAIN_DELAY)
             else:
-                other.last_hit_chain = self.chain  # 연쇄 보너스 점수 계산용 (3주차)
+                other.last_hit_chain = self.chain  # 연쇄 보너스 점수 계산용 (systems/score.py)
                 other.take_damage(config.EXPLOSION_DAMAGE_ENEMY)
         elif group == 'explosion:player':
             other.take_hit(config.EXPLOSION_DAMAGE_PLAYER)
