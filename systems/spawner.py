@@ -15,11 +15,13 @@ import game_framework
 import game_world
 from objects.bomber import Bomber
 from objects.chaser import Chaser
+from objects.dasher import Dasher
 
-# 적 종류 이름 -> 클래스. 아직 구현되지 않은 종류(돌진형, 3주차)는 스폰 후보에서 빠진다.
+# 적 종류 이름 -> 클래스. 여기에 없는 종류는 스폰 후보에서 빠진다.
 ENEMY_CLASSES = {
     'chaser': Chaser,
     'bomber': Bomber,
+    'dasher': Dasher,
 }
 
 

@@ -44,6 +44,17 @@ BOMBER_SPEED = 75           # 추격형보다 느리게 (초안 값)
 BOMBER_HP = 1               # (초안 값)
 BOMBER_FUSE_TIME = 0.1      # 점화 후 폭발까지 시간(초) (초안 값)
 
+# ---------------------------------------------------------------- 돌진형 (Dasher)
+DASHER_SIZE = 30
+DASHER_SPEED = 90           # 접근 속도 px/s (초안 값)
+DASHER_HP = 3               # (초안 값)
+DASHER_AIM_RANGE = 200      # 플레이어와 이 거리 이하가 되면 조준 시작(px) (초안 값)
+DASHER_AIM_TIME = 0.8       # 조준 시간(초) (초안 값)
+DASHER_DASH_SPEED = 620     # 돌진 속도 px/s
+DASHER_DASH_DISTANCE = 360  # 한 번에 돌진하는 거리(px)
+DASHER_RECOVER_TIME = 1.0   # 돌진 후 회복 시간(초) (초안 값)
+DASHER_DASH_DAMAGE = 2      # 돌진 중인 돌진형과 부딪힌 적이 입는 피해
+
 # ---------------------------------------------------------------- 폭발 (Explosion)
 EXPLOSION_RANGE = 80            # 폭발 중심에서 사각형 범위 반경(px) (초안 값)
 EXPLOSION_DAMAGE_ENEMY = 3      # (초안 값)

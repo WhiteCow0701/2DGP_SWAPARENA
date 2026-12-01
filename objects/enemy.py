@@ -180,12 +180,16 @@ class Enemy:
         self.dead = True
         game_world.remove_object(self)
 
+    def collision_damage(self):
+        """이 적과 부딪힌 상대가 입는 피해량. (돌진형은 돌진 중에 더 크다)"""
+        return config.ENEMY_COLLISION_DAMAGE
+
     def on_enemy_collision(self, other):
         """다른 적과 부딪혔을 때. 면역 중이 아니면 피해를 입고 넉백된다."""
         if self.collision_immune <= 0:
             self.collision_immune = config.ENEMY_COLLISION_IMMUNE
             self.last_hit_chain = None
-            self.take_damage(config.ENEMY_COLLISION_DAMAGE)
+            self.take_damage(other.collision_damage())
             if not self.dead:
                 self.start_knockback(other.x, other.y)
         self.separate_from(other)
