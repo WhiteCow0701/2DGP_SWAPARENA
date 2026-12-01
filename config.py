@@ -21,7 +21,7 @@ LAYER_COUNT = 4
 PLAYER_SIZE = 32            # 바운딩 박스 한 변 길이(px)
 PLAYER_SPEED = 260          # px/s
 PLAYER_HP = 3               # (초안 값)
-HIT_INVINCIBLE_TIME = 1.0   # 피격 후 무적 시간(초) (초안 값)
+HIT_INVINCIBLE_TIME = 1.2   # 피격 후 무적 시간(초) (1차 조정: 1.0 -> 1.2, 무리에 닿았을 때 연속 피격 완화)
 PLAYER_DEATH_TIME = 1.0     # 사망 연출 시간(초)
 
 # ---------------------------------------------------------------- 스왑
@@ -56,7 +56,7 @@ DASHER_RECOVER_TIME = 1.0   # 돌진 후 회복 시간(초) (초안 값)
 DASHER_DASH_DAMAGE = 2      # 돌진 중인 돌진형과 부딪힌 적이 입는 피해
 
 # ---------------------------------------------------------------- 폭발 (Explosion)
-EXPLOSION_RANGE = 80            # 폭발 중심에서 사각형 범위 반경(px) (초안 값)
+EXPLOSION_RANGE = 90            # 폭발 중심에서 사각형 범위 반경(px) (1차 조정: 80 -> 90, 연쇄가 더 자주 일어나도록)
 EXPLOSION_DAMAGE_ENEMY = 3      # (초안 값)
 EXPLOSION_DAMAGE_PLAYER = 1     # (초안 값)
 EXPLOSION_TIME = 0.35           # 폭발 연출이 남아 있는 시간(초). 피해 판정은 생성 프레임에 한 번만
@@ -81,7 +81,8 @@ SPAWN_LATE_START = 120      # 이 시간 이후부터 스폰 간격이 계속 �
 SPAWN_LATE_STEP_TIME = 30   # 몇 초마다
 SPAWN_LATE_STEP = 0.1       # 몇 초씩 줄일지
 SPAWN_INTERVAL_MIN = 0.5    # 최소 스폰 간격
-SPAWN_WEIGHTS = {'chaser': 6, 'bomber': 2, 'dasher': 2}  # 등장 비율 (추격형이 대부분)
+# 등장 비율 (추격형이 대부분). 1차 조정: 폭발형 2 -> 3, 추격형 6 -> 5 (스왑으로 폭발을 노릴 기회 증가)
+SPAWN_WEIGHTS = {'chaser': 5, 'bomber': 3, 'dasher': 2}
 
 SPAWN_MARGIN = 20           # 화면 가장자리에서 안쪽으로 떨어진 거리(px)
 SPAWN_SAFE_DISTANCE = 160   # 플레이어와 이 거리 안쪽에는 생성하지 않는다(px)
