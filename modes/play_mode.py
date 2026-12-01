@@ -5,7 +5,7 @@ from pico2d import *
 import config
 import game_framework
 import game_world
-from systems import resource, score
+from systems import hud, score
 from objects.background import Background
 from objects.player import Player
 from systems.spawner import Spawner
@@ -13,14 +13,16 @@ from systems.spawner import Spawner
 player = None
 spawner = None
 score_board = None   # 이번 판의 점수 (systems.score.Score)
+high_score = 0       # 이번 판을 시작할 때의 최고 점수 (HUD 표시용)
 elapsed_time = 0.0   # 플레이 경과 시간(초)
 
 
 def init():
-    global player, spawner, score_board, elapsed_time
+    global player, spawner, score_board, high_score, elapsed_time
     elapsed_time = 0.0
     game_world.clear()
     score_board = score.start()
+    high_score = score.load_high_score()
 
     game_world.add_object(Background(), config.LAYER_BACKGROUND)
 
@@ -76,20 +78,8 @@ def update():
 def draw():
     clear_canvas()
     game_world.render()
-    draw_hud()
+    hud.draw(player, score_board, high_score, elapsed_time)
     update_canvas()
-
-
-def draw_hud():
-    """임시 HUD: 체력, 생존 시간, 스왑 상태. (정식 UI는 3주차)"""
-    font = resource.get_font(20)
-    top = config.SCREEN_H - 24
-    font.draw(16, top, f'HP    {player.hp} / {config.PLAYER_HP}', (255, 120, 120))
-    font.draw(16, top - 28, f'SCORE {score_board.total}', (230, 230, 240))
-    if player.can_swap():
-        font.draw(16, top - 56, 'SWAP  READY', (255, 220, 90))
-    else:
-        font.draw(16, top - 56, f'SWAP  {player.swap_cooldown:.1f}s', (140, 170, 220))
 
 
 def game_over():
