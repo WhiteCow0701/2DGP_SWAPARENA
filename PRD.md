@@ -170,11 +170,14 @@ SWAP_ARENA/
 │   ├── bomber.py           # 폭발형
 │   ├── dasher.py           # 돌진형
 │   ├── explosion.py        # 폭발 판정 오브젝트
+│   ├── floating_text.py    # 연쇄, 획득 점수 등 떠오르는 글자
 │   └── background.py
 ├── systems/
 │   ├── collision.py        # AABB 판정
 │   ├── spawner.py          # 시간 기반 적 생성
-│   └── score.py            # 점수 계산, 최고 점수 저장/불러오기
+│   ├── score.py            # 점수 계산, 최고 점수 저장/불러오기
+│   ├── hud.py              # 플레이 화면 UI (체력, 점수, 스왑 쿨타임, 시간)
+│   └── resource.py         # 폰트, 효과음 로딩
 ├── resource/
 │   ├── image/              # 캐릭터, 적 3종, 배경
 │   └── font/
@@ -296,11 +299,11 @@ stateDiagram-v2
 
 ### 3주차: 적 완성과 점수 시스템
 
-- [ ] 돌진형 적 (Approach / Aim / Dash / Recover)
-- [ ] 점수 계산 (생존, 처치, 연쇄 보너스)
-- [ ] 최고 점수 파일 저장 / 불러오기
-- [ ] UI: 체력, 점수, 스왑 쿨타임 표시
-- [ ] 1차 밸런스 조정 (초안 값 수정)
+- [x] 돌진형 적 (Approach / Aim / Dash / Recover)
+- [x] 점수 계산 (생존, 처치, 연쇄 보너스)
+- [x] 최고 점수 파일 저장 / 불러오기
+- [x] UI: 체력, 점수, 스왑 쿨타임 표시
+- [x] 1차 밸런스 조정 (초안 값 수정)
 
 ### 4주차: 그래픽 교체와 마무리
 
