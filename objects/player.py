@@ -12,6 +12,7 @@ import config
 import game_framework
 import game_world
 from state_machine import StateMachine, move_event, stop_event, time_out
+from systems import resource
 
 
 def hit_event(e):
@@ -47,9 +48,9 @@ class Idle:
 
     def draw(self):
         p = self.player
-        # 대기 애니메이션 대용: 크기가 살짝 숨쉬듯 변한다.
+        # 대기 애니메이션 대용: 숨쉬듯 살짝 움직인다. (이미지는 위아래로 1px, 임시 도형은 크기 변화)
         breathe = 2 * math.sin(p.anim_time * 4)
-        p.draw_body(p.half + breathe)
+        p.draw_body(p.half + breathe, bob=round(breathe / 2))
 
 
 class Run:
@@ -69,8 +70,9 @@ class Run:
 
     def draw(self):
         p = self.player
-        p.draw_body(p.half)
-        # 진행 방향 표시
+        if p.draw_body(p.half):
+            return  # 이미지가 바라보는 방향으로 진행 방향을 알 수 있다.
+        # 임시 도형일 때만 진행 방향 표시
         dx, dy = p.move_dir()
         length = math.hypot(dx, dy)
         if length > 0:
@@ -106,7 +108,7 @@ class Hit:
 
     def draw(self):
         p = self.player
-        p.draw_body(p.half, (255, 110, 110))
+        p.draw_body(p.half, (255, 110, 110), tint=(255, 120, 120))
 
 
 class Dead:
@@ -133,7 +135,7 @@ class Dead:
         p = self.player
         ratio = max(0.0, self.timer / config.PLAYER_DEATH_TIME)
         if ratio > 0:
-            p.draw_body(p.half * ratio, (120, 120, 140))
+            p.draw_body(p.half * ratio, (120, 120, 140), tint=(140, 140, 160), scale=ratio)
 
 
 class Player:
@@ -141,6 +143,7 @@ class Player:
         self.x, self.y = x, y
         self.half = config.PLAYER_SIZE / 2
         self.anim_time = 0.0
+        self.facing = 'south'  # 스프라이트 방향 (마지막으로 이동한 방향)
         self.pressed = []  # 눌려 있는 방향키 (동시 입력 처리용)
 
         self.hp = config.PLAYER_HP
@@ -175,6 +178,7 @@ class Player:
         dx, dy = self.move_dir()
         length = math.hypot(dx, dy)
         if length > 0:
+            self.facing = resource.facing_from(dx, dy, self.facing)
             dist = config.PLAYER_SPEED * game_framework.frame_time
             self.x += dx / length * dist
             self.y += dy / length * dist
@@ -271,9 +275,18 @@ class Player:
         if ratio > 0:
             draw_rectangle(left, top - h, left + w * ratio, top, *color, filled=True)
 
-    def draw_body(self, half, color=(80, 170, 255)):
+    def draw_body(self, half, color=(80, 170, 255), tint=None, scale=1.0, bob=0):
+        """플레이어 이미지를 그린다. 이미지가 있으면 True.
+
+        이미지가 없으면 임시 도형(한 변 2 * half 사각형, color 색)으로 그리고 False를 돌려준다.
+        tint는 이미지에 곱할 색, scale은 이미지 크기 배율, bob은 이미지를 위아래로 옮길 픽셀 수.
+        """
+        size = config.PLAYER_DRAW_SIZE * scale
+        if resource.draw_sprite('player', self.facing, self.x, self.y + bob, size, tint):
+            return True
         draw_rectangle(self.x - half, self.y - half, self.x + half, self.y + half, *color, filled=True)
         draw_rectangle(self.x - half, self.y - half, self.x + half, self.y + half, 230, 240, 255)
+        return False
 
     def get_bb(self):
         return self.x - self.half, self.y - self.half, self.x + self.half, self.y + self.half

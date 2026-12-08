@@ -1,14 +1,23 @@
-# 폰트, 효과음 등 리소스 로딩과 캐싱.
+# 폰트, 효과음, 이미지 등 리소스 로딩과 캐싱.
 
 import glob
+import math
 import os
 
 import pico2d
+from sdl2 import (SDL_SetTextureColorMod, SDL_SetTextureBlendMode,
+                  SDL_BLENDMODE_ADD, SDL_BLENDMODE_BLEND)
 
 import config
 
 _font_cache = {}
 _sound_cache = {}
+_image_cache = {}
+
+# 캐릭터 스프라이트의 8방향 이름. (resource/image/<종류>/<방향>.png)
+# 각도 0도(오른쪽)부터 반시계 방향 순서.
+DIRECTIONS = ('east', 'north-east', 'north', 'north-west',
+              'west', 'south-west', 'south', 'south-east')
 
 
 def _font_path():
@@ -44,3 +53,48 @@ def play_sound(name, volume=64):
         _sound_cache[name] = wav
     if _sound_cache[name] is not None:
         _sound_cache[name].play()
+
+
+# ---------------------------------------------------------------- 캐릭터 스프라이트
+def facing_from(dx, dy, default='south'):
+    """이동 벡터 (dx, dy)를 8방향 이름으로 바꾼다. 움직이지 않았으면 default를 그대로 쓴다."""
+    if abs(dx) < 1e-6 and abs(dy) < 1e-6:
+        return default
+    index = round(math.atan2(dy, dx) / (math.pi / 4)) % 8
+    return DIRECTIONS[index]
+
+
+def get_sprite(kind, direction):
+    """resource/image/<kind>/<direction>.png 이미지. 파일이 없으면 경고만 출력하고 None."""
+    key = (kind, direction)
+    if key not in _image_cache:
+        path = os.path.join(config.IMAGE_DIR, kind, direction + '.png')
+        try:
+            _image_cache[key] = pico2d.load_image(path)
+        except Exception as e:
+            print(f'[image] 이미지를 불러오지 못했습니다: {path} ({e!r})')
+            _image_cache[key] = None
+    return _image_cache[key]
+
+
+def draw_sprite(kind, direction, x, y, size, tint=None, flash=False):
+    """(x, y)를 중심으로 size x size 크기로 스프라이트를 그린다.
+
+    tint  : (r, g, b) 곱하기 색. 어둡게 하거나 붉게 물들일 때 사용한다.
+    flash : True면 같은 그림을 두 번 더 더해(가산 혼합) 하얗게 번쩍이게 한다.
+    이미지가 없으면 아무것도 그리지 않고 False를 돌려준다. (호출한 쪽에서 임시 도형으로 대신 그린다)
+    """
+    image = get_sprite(kind, direction)
+    if image is None:
+        return False
+    if tint is not None:
+        SDL_SetTextureColorMod(image.texture, *tint)
+    image.draw(x, y, size, size)
+    if tint is not None:
+        SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+    if flash:
+        SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_ADD)
+        image.draw(x, y, size, size)
+        image.draw(x, y, size, size)
+        SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_BLEND)
+    return True

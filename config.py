@@ -96,5 +96,9 @@ SCORE_CHAIN_BONUS = 50      # 연쇄 폭발로 처치한 적 1마리당 추가
 # ---------------------------------------------------------------- 리소스
 FONT_DIR = os.path.join(BASE_DIR, 'resource', 'font')
 SOUND_DIR = os.path.join(BASE_DIR, 'resource', 'sound')
+IMAGE_DIR = os.path.join(BASE_DIR, 'resource', 'image')
+# 스프라이트를 그리는 크기(px). 판정용 바운딩 박스(*_SIZE)와는 따로 관리한다.
+# PixelLab으로 만든 48x48 이미지를 확대 없이 그대로 그려 픽셀이 뭉개지지 않게 한다.
+PLAYER_DRAW_SIZE = 48
 HIGHSCORE_PATH = os.path.join(BASE_DIR, 'data', 'highscore.json')
 EXPLOSION_SOUND_VOLUME = 110  # 0 ~ 128
