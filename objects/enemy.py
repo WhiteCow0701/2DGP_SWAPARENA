@@ -9,6 +9,7 @@ from pico2d import draw_rectangle, draw_line, clamp
 import config
 import game_framework
 import game_world
+from objects.effect import Effect
 from systems import resource, score
 
 
@@ -212,6 +213,7 @@ class Enemy:
         if self.collision_immune <= 0:
             self.collision_immune = config.ENEMY_COLLISION_IMMUNE
             self.last_hit_chain = None
+            Effect.spawn('hit', (self.x + other.x) / 2, (self.y + other.y) / 2)
             self.take_damage(other.collision_damage())
             if not self.dead:
                 self.start_knockback(other.x, other.y)

@@ -1,0 +1,287 @@
+{
+ "frames": [
+  {
+   "filename": "swaparena-swap 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 1.png",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 2.png",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 3.png",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 4.png",
+   "frame": {
+    "x": 0,
+    "y": 94,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 5.png",
+   "frame": {
+    "x": 64,
+    "y": 94,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 6.png",
+   "frame": {
+    "x": 128,
+    "y": 94,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 7.png",
+   "frame": {
+    "x": 192,
+    "y": 94,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 8.png",
+   "frame": {
+    "x": 0,
+    "y": 188,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  },
+  {
+   "filename": "swaparena-swap 9.png",
+   "frame": {
+    "x": 64,
+    "y": 188,
+    "w": 64,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 94
+   },
+   "pivot": {
+    "x": 0.515625,
+    "y": 0.8085106382978723
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "swaparena-swap.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 256,
+   "h": 282
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 33,
+   "y": 76
+  },
+  "frameTags": [
+   {
+    "name": "swaparena-swap",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ]
+ }
+}

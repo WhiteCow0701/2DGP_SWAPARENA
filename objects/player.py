@@ -12,6 +12,7 @@ import config
 import game_framework
 import game_world
 from state_machine import StateMachine, move_event, stop_event, time_out
+from objects.effect import Effect
 from systems import resource
 
 
@@ -232,6 +233,9 @@ class Player:
             return False  # 적이 없으면 쿨타임도 소모하지 않는다.
 
         self.swap_trail = (self.x, self.y, target.x, target.y, SWAP_TRAIL_TIME)
+        # 바뀌는 두 자리 모두에 순간이동 이펙트 (이펙트 기준점은 발밑)
+        Effect.spawn('swap', self.x, self.y - config.SPRITE_FEET_OFFSET)
+        Effect.spawn('swap', target.x, target.y - config.SPRITE_FEET_OFFSET)
         self.x, self.y, target.x, target.y = target.x, target.y, self.x, self.y
         self.swap_cooldown = config.SWAP_COOLDOWN
         self.invincible = max(self.invincible, config.SWAP_INVINCIBLE_TIME)
@@ -297,6 +301,7 @@ class Player:
         if self.is_dead or self.invincible > 0:
             return False
         self.hp = max(0, self.hp - amount)
+        Effect.spawn('hit', self.x, self.y)
         self.state_machine.handle_state_event(('HIT', None))
         if self.hp <= 0:
             self.state_machine.handle_state_event(('DIE', None))

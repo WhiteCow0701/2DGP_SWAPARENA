@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "swaparena-explosion 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 1.png",
+   "frame": {
+    "x": 140,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 2.png",
+   "frame": {
+    "x": 280,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 3.png",
+   "frame": {
+    "x": 420,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 4.png",
+   "frame": {
+    "x": 0,
+    "y": 165,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 5.png",
+   "frame": {
+    "x": 140,
+    "y": 165,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 6.png",
+   "frame": {
+    "x": 280,
+    "y": 165,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 7.png",
+   "frame": {
+    "x": 420,
+    "y": 165,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 8.png",
+   "frame": {
+    "x": 0,
+    "y": 330,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 9.png",
+   "frame": {
+    "x": 140,
+    "y": 330,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 10.png",
+   "frame": {
+    "x": 280,
+    "y": 330,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  },
+  {
+   "filename": "swaparena-explosion 11.png",
+   "frame": {
+    "x": 420,
+    "y": 330,
+    "w": 140,
+    "h": 165
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 165
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 165
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.42424242424242425
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "swaparena-explosion.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 560,
+   "h": 495
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 70,
+   "y": 70
+  },
+  "frameTags": [
+   {
+    "name": "swaparena-explosion",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

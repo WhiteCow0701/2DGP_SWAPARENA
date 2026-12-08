@@ -11,6 +11,7 @@ from pico2d import draw_circle, draw_rectangle
 import config
 import game_framework
 import game_world
+from objects.effect import Effect, has_effect
 from objects.floating_text import FloatingText
 from systems import resource
 from systems.collision import rect_around
@@ -30,6 +31,7 @@ class Explosion:
         """폭발을 만들어 월드와 충돌 그룹에 등록한다."""
         explosion = Explosion(x, y, chain)
         resource.play_sound('explosion.wav', config.EXPLOSION_SOUND_VOLUME)
+        Effect.spawn('explosion', x, y)  # 연출 (판정 오브젝트보다 오래 남는다)
         if chain >= 1:
             FloatingText.spawn(x, y + 40, f'CHAIN x{chain + 1}', (255, 230, 90), config.CHAIN_TEXT_TIME)
         game_world.add_object(explosion, config.LAYER_EFFECT)
@@ -48,6 +50,10 @@ class Explosion:
             game_world.remove_object(self)
 
     def draw(self):
+        if game_world.show_bb:
+            draw_rectangle(*self.get_bb(), 255, 160, 0)
+        if has_effect('explosion'):
+            return  # 이펙트 이미지가 있으면 그것으로 보여 준다.
         t = min(1.0, self.age / config.EXPLOSION_TIME)
         # 빠르게 커졌다가 어두워지며 사라지는 원
         radius = int(self.half * min(1.0, 0.4 + t * 2))
@@ -56,8 +62,6 @@ class Explosion:
         g = 150 if self.chain == 0 else 90
         draw_circle(self.x, self.y, radius, int(255 * fade), int(g * fade), int(40 * fade), filled=True)
         draw_circle(self.x, self.y, radius, 255, 230, 150)
-        if game_world.show_bb:
-            draw_rectangle(*self.get_bb(), 255, 160, 0)
 
     def get_bb(self):
         return rect_around(self.x, self.y, self.half)
