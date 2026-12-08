@@ -16,6 +16,7 @@ import config
 import game_framework
 from objects.enemy import Enemy, Launched, launch_event
 from state_machine import StateMachine, time_out
+from systems import resource
 
 
 def aim_event(e):
@@ -67,6 +68,7 @@ class Aim:
         if dist < 1e-6:
             dx, dy, dist = 1.0, 0.0, 1.0
         en.dash_dx, en.dash_dy = dx / dist, dy / dist
+        en.facing = resource.facing_from(dx, dy, en.facing)  # 멈춘 채로 돌진할 방향을 바라본다.
 
     def exit(self, e):
         pass
@@ -133,7 +135,7 @@ class Recover:
             self.enemy.state_machine.handle_state_event(('TIME_OUT', None))
 
     def draw(self):
-        self.enemy.draw_body((110, 70, 150))
+        self.enemy.draw_body((110, 70, 150), tint=(160, 140, 180))
 
 
 class Knockback:
@@ -152,7 +154,7 @@ class Knockback:
             en.state_machine.handle_state_event(('TIME_OUT', None))
 
     def draw(self):
-        self.enemy.draw_body((110, 50, 130))
+        self.enemy.draw_body((110, 50, 130), tint=(170, 120, 170))
 
 
 class Dasher(Enemy):
@@ -194,7 +196,9 @@ class Dasher(Enemy):
             return
         super().on_enemy_collision(other)
 
-    def draw_body(self, color=(170, 90, 230)):
+    def draw_body(self, color=(170, 90, 230), tint=None):
+        if self.draw_sprite('dasher', tint):
+            return
         h = self.half
         draw_rectangle(self.x - h * 0.75, self.y - h * 0.75, self.x + h * 0.75, self.y + h * 0.75,
                        *self.body_color(color), filled=True)

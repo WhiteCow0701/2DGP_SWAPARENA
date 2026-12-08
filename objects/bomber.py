@@ -60,6 +60,9 @@ class Fuse:
         en = self.enemy
         blink = int(self.timer * 60) % 2 == 0
         color = (255, 255, 255) if blink else (255, 80, 40)
+        # 점화 중: 살짝 커진 채로 하얗게 / 붉게 번갈아 깜빡인다.
+        if en.draw_sprite('bomber', None if blink else (255, 150, 120), scale=1.15, flash=blink):
+            return
         draw_circle(en.x, en.y, int(en.half * 1.15), *color, filled=True)
 
 
@@ -79,6 +82,8 @@ class Bomber(Enemy):
         })
 
     def draw_body(self):
+        if self.draw_sprite('bomber'):
+            return
         draw_circle(self.x, self.y, int(self.half), *self.body_color((240, 150, 40)), filled=True)
         draw_circle(self.x, self.y, int(self.half * 0.45), 60, 30, 10, filled=True)
         draw_circle(self.x, self.y, int(self.half), 255, 220, 150)

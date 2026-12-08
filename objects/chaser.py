@@ -12,7 +12,9 @@ def knockback_event(e):
     return e[0] == 'KNOCKBACK'
 
 
-def draw_chaser(en, color):
+def draw_chaser(en, color, tint=None):
+    if en.draw_sprite('chaser', tint):
+        return
     draw_circle(en.x, en.y, int(en.half), *en.body_color(color), filled=True)
     draw_circle(en.x, en.y, int(en.half), 255, 170, 170)
 
@@ -51,7 +53,7 @@ class Knockback:
             en.state_machine.handle_state_event(('TIME_OUT', None))
 
     def draw(self):
-        draw_chaser(self.enemy, (170, 50, 50))
+        draw_chaser(self.enemy, (170, 50, 50), tint=(180, 140, 140))
 
 
 class Chaser(Enemy):

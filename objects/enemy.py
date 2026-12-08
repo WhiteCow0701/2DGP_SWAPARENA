@@ -9,7 +9,7 @@ from pico2d import draw_rectangle, draw_line, clamp
 import config
 import game_framework
 import game_world
-from systems import score
+from systems import resource, score
 
 
 def launch_event(e):
@@ -58,6 +58,7 @@ class Enemy:
         self.last_hit_chain = None    # 마지막으로 맞은 폭발의 연쇄 단계 (None이면 폭발 외 피해)
         self.launch_dx = self.launch_dy = 0.0  # 돌격 방향 (단위 벡터)
         self.launch_left = 0.0                 # 남은 돌격 거리(px)
+        self.facing = 'south'                  # 스프라이트 방향 (이동 방향)
 
     # ------------------------------------------------------------ 이동
     def move_toward(self, tx, ty, speed):
@@ -155,6 +156,22 @@ class Enemy:
         """기본 모습. 하위 클래스에서 구현한다."""
         pass
 
+    def draw_sprite(self, kind, tint=None, scale=1.0, flash=None):
+        """resource/image/<kind>/ 의 이미지를 바라보는 방향에 맞춰 그린다. 이미지가 없으면 False.
+
+        flash를 주지 않으면 피격 번쩍임 중일 때 하얗게 번쩍인다.
+        """
+        if flash is None:
+            flash = self.hit_flash > 0
+        size = config.ENEMY_DRAW_SIZE * scale
+        return resource.draw_sprite(kind, self.facing, self.x, self.y, size, tint, flash)
+
+    def update_facing(self, old_x, old_y):
+        """이번 프레임에 움직인 방향을 바라본다. 넉백으로 밀려날 때는 방향을 유지한다."""
+        if self.kb_time > 0:
+            return
+        self.facing = resource.facing_from(self.x - old_x, self.y - old_y, self.facing)
+
     def separate_from(self, other):
         """겹친 만큼의 절반을 밀어낸다. (상대도 같은 처리를 하므로 합쳐서 완전히 분리된다)"""
         dx, dy = self.x - other.x, self.y - other.y
@@ -212,7 +229,9 @@ class Enemy:
         dt = game_framework.frame_time
         self.collision_immune = max(0.0, self.collision_immune - dt)
         self.hit_flash = max(0.0, self.hit_flash - dt)
+        old_x, old_y = self.x, self.y
         self.state_machine.update()
+        self.update_facing(old_x, old_y)
 
     def draw(self):
         self.state_machine.draw()
