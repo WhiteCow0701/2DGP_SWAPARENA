@@ -101,5 +101,6 @@ IMAGE_DIR = os.path.join(BASE_DIR, 'resource', 'image')
 # PixelLab으로 만든 48x48 이미지를 확대 없이 그대로 그려 픽셀이 뭉개지지 않게 한다.
 PLAYER_DRAW_SIZE = 48
 ENEMY_DRAW_SIZE = 48
+BACKGROUND_TINT = (150, 150, 170)  # 배경 이미지에 곱할 색. 낮출수록 배경이 어두워져 캐릭터가 잘 보인다.
 HIGHSCORE_PATH = os.path.join(BASE_DIR, 'data', 'highscore.json')
 EXPLOSION_SOUND_VOLUME = 110  # 0 ~ 128
