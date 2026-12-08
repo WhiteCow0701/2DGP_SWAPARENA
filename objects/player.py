@@ -238,6 +238,7 @@ class Player:
         # 바뀌는 두 자리 모두에 순간이동 이펙트 (이펙트 기준점은 발밑)
         Effect.spawn('swap', self.x, self.y - config.SPRITE_FEET_OFFSET)
         Effect.spawn('swap', target.x, target.y - config.SPRITE_FEET_OFFSET)
+        resource.play_sound('swap.wav', config.SWAP_SOUND_VOLUME)
         self.x, self.y, target.x, target.y = target.x, target.y, self.x, self.y
         self.swap_cooldown = config.SWAP_COOLDOWN
         self.invincible = max(self.invincible, config.SWAP_INVINCIBLE_TIME)

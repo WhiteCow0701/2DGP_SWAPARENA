@@ -110,3 +110,4 @@ TITLE_ART_TINT = (170, 170, 185)   # 타이틀 키 아트에 곱할 색 (글자�
 GAMEOVER_BG_TINT = (90, 55, 65)    # 게임오버 화면 배경(아레나 이미지)에 곱할 색 (붉고 어둡게)
 HIGHSCORE_PATH = os.path.join(BASE_DIR, 'data', 'highscore.json')
 EXPLOSION_SOUND_VOLUME = 110  # 0 ~ 128
+SWAP_SOUND_VOLUME = 80        # 0 ~ 128 (tools/make_swap_sound.py로 만든 순간이동 효과음)
