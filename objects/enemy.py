@@ -213,7 +213,9 @@ class Enemy:
         if self.collision_immune <= 0:
             self.collision_immune = config.ENEMY_COLLISION_IMMUNE
             self.last_hit_chain = None
-            Effect.spawn('hit', (self.x + other.x) / 2, (self.y + other.y) / 2)
+            # 한 번의 충돌을 두 적이 각각 처리하므로, 상대가 방금(이번 충돌에서) 이펙트를 만들었으면 생략한다.
+            if other.collision_immune != config.ENEMY_COLLISION_IMMUNE:
+                Effect.spawn('hit', (self.x + other.x) / 2, (self.y + other.y) / 2)
             self.take_damage(other.collision_damage())
             if not self.dead:
                 self.start_knockback(other.x, other.y)
