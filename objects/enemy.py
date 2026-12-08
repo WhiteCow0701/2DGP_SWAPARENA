@@ -73,7 +73,9 @@ class Enemy:
 
     def clamp_to_arena(self):
         self.x = clamp(self.half, self.x, config.SCREEN_W - self.half)
-        self.y = clamp(self.half, self.y, config.SCREEN_H - self.half)
+        # 세로는 그림 높이 기준으로 막아 머리나 발이 화면 밖으로 잘리지 않게 한다.
+        half_h = max(self.half, config.SPRITE_HALF_H)
+        self.y = clamp(half_h, self.y, config.SCREEN_H - half_h)
 
     # ------------------------------------------------------------ 넉백
     def start_knockback(self, from_x, from_y):
