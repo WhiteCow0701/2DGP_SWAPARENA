@@ -1,7 +1,7 @@
 # 시간 기반 적 생성기. (PRD 4-5)
 #
 # 경과 시간에 따라 스폰 간격이 짧아지고 등장하는 적 종류가 늘어난다.
-#   0 ~ 30초    : 2.0초 간격, 추격형
+#   0 ~ 30초    : 2.0초 간격, 추격형 + 폭발형 조금 (약 20%)
 #   30 ~ 60초   : 1.6초 간격, 추격형 + 폭발형
 #   60 ~ 120초  : 1.2초 간격, 추격형 + 폭발형 + 돌진형
 #   120초 이후  : 30초마다 0.1초씩 감소, 최소 0.5초
@@ -25,12 +25,18 @@ ENEMY_CLASSES = {
 }
 
 
+def current_stage(t):
+    """경과 시간 t(초)에 해당하는 SPAWN_TABLE 항목."""
+    stage = config.SPAWN_TABLE[0]
+    for entry in config.SPAWN_TABLE:
+        if t >= entry[0]:
+            stage = entry
+    return stage
+
+
 def spawn_interval(t):
     """경과 시간 t(초)에서의 스폰 간격."""
-    interval = config.SPAWN_TABLE[0][1]
-    for start, iv, _ in config.SPAWN_TABLE:
-        if t >= start:
-            interval = iv
+    interval = current_stage(t)[1]
     if t >= config.SPAWN_LATE_START:
         steps = int((t - config.SPAWN_LATE_START) // config.SPAWN_LATE_STEP_TIME)
         interval -= steps * config.SPAWN_LATE_STEP
@@ -39,11 +45,14 @@ def spawn_interval(t):
 
 def enemy_kinds(t):
     """경과 시간 t(초)에 등장할 수 있는 적 종류 중 구현된 것들."""
-    kinds = config.SPAWN_TABLE[0][2]
-    for start, _, ks in config.SPAWN_TABLE:
-        if t >= start:
-            kinds = ks
-    return [k for k in kinds if k in ENEMY_CLASSES]
+    return [k for k in current_stage(t)[2] if k in ENEMY_CLASSES]
+
+
+def enemy_weights(t, kinds):
+    """경과 시간 t(초)에서 각 적 종류의 등장 비율. 구간 전용 비율이 있으면 그것을 쓴다."""
+    stage = current_stage(t)
+    table = stage[3] if len(stage) > 3 else config.SPAWN_WEIGHTS
+    return [table.get(k, 1) for k in kinds]
 
 
 def random_edge_position():
@@ -79,7 +88,7 @@ class Spawner:
         if len(game_world.objects_at(config.LAYER_ENEMY)) >= config.MAX_ENEMIES:
             return
         kinds = enemy_kinds(self.elapsed)
-        weights = [config.SPAWN_WEIGHTS.get(k, 1) for k in kinds]
+        weights = enemy_weights(self.elapsed, kinds)
         self.spawn(random.choices(kinds, weights)[0])
 
     def safe_edge_position(self):
