@@ -5,8 +5,8 @@ import math
 import os
 
 import pico2d
-from sdl2 import (SDL_SetTextureColorMod, SDL_SetTextureBlendMode,
-                  SDL_BLENDMODE_ADD, SDL_BLENDMODE_BLEND)
+from sdl2 import (SDL_SetTextureColorMod, SDL_SetTextureBlendMode, SDL_SetRenderDrawBlendMode,
+                  SDL_BLENDMODE_ADD, SDL_BLENDMODE_BLEND, SDL_BLENDMODE_NONE)
 
 import config
 
@@ -43,6 +43,14 @@ def draw_text_center(font, x, y, text, color=(255, 255, 255), size=20, shadow=0)
     if shadow > 0:
         font.draw(x - width / 2 + shadow, y - shadow, text, (8, 10, 16))
     font.draw(x - width / 2, y, text, color)
+
+
+def draw_overlay(color, alpha):
+    """화면 전체에 반투명 색을 덮는다. (일시정지 화면에서 게임 화면을 어둡게 할 때)"""
+    renderer = pico2d.pico2d.renderer
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND)
+    pico2d.draw_rectangle(0, 0, config.SCREEN_W, config.SCREEN_H, *color, alpha, filled=True)
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE)
 
 
 def load_image_or_none(*path_parts, tint=None):

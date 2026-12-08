@@ -188,6 +188,18 @@ class Player:
         half_h = max(self.half, config.SPRITE_HALF_H)
         self.y = clamp(half_h, self.y, config.SCREEN_H - half_h)
 
+    def sync_pressed_keys(self):
+        """지금 실제로 눌려 있는 방향키로 pressed를 다시 맞춘다.
+
+        일시정지 중에는 키를 떼거나 누른 이벤트가 플레이어에게 오지 않으므로, 다시 시작할 때 호출한다.
+        """
+        if self.is_dead:
+            return
+        state = SDL_GetKeyboardState(None)
+        self.pressed = [k for k in KEY_DIR if state[SDL_GetScancodeFromKey(k)]]
+        event = ('MOVE', None) if self.move_dir() != (0, 0) else ('STOP', None)
+        self.state_machine.handle_state_event(event)
+
     def handle_event(self, event):
         if self.is_dead:
             return  # 사망 중에는 입력 무시

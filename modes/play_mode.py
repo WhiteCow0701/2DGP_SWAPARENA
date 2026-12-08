@@ -1,6 +1,8 @@
 # 플레이 화면: 게임 월드 생성, 갱신, 그리기.
+# ESC를 누르면 일시정지 메뉴(pause_mode)를 위에 올리고, 그동안 이 모드는 멈춘다.
 
 from pico2d import *
+from sdl2.sdlmixer import Mix_Pause, Mix_Resume
 
 import config
 import game_framework
@@ -49,12 +51,27 @@ def finish():
     spawner = None
 
 
+def pause():
+    """일시정지 메뉴가 위에 올라올 때. 재생 중인 효과음도 멈춘다."""
+    Mix_Pause(-1)
+
+
+def resume():
+    """일시정지 메뉴에서 돌아올 때. 멈춘 사이에 바뀐 방향키 상태를 다시 읽는다."""
+    Mix_Resume(-1)
+    if player is not None:
+        player.sync_pressed_keys()
+
+
 def handle_events():
+    from modes import pause_mode
+
     for event in get_events():
         if event.type == SDL_QUIT:
             game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            game_framework.quit()
+            game_framework.push_mode(pause_mode)
+            break   # 남은 입력은 일시정지 메뉴가 받는다.
         elif event.type == SDL_KEYDOWN and event.key == SDLK_F1:
             game_world.show_bb = not game_world.show_bb
         else:
@@ -77,9 +94,14 @@ def update():
 
 def draw():
     clear_canvas()
+    draw_scene()
+    update_canvas()
+
+
+def draw_scene():
+    """게임 월드와 HUD를 그린다. (일시정지 화면이 배경으로도 쓴다)"""
     game_world.render()
     hud.draw(player, score_board, high_score, elapsed_time)
-    update_canvas()
 
 
 def game_over():

@@ -108,6 +108,7 @@ SPRITE_HALF_H = 22       # 그림의 세로 절반(px). 화면 위아래 끝에�
 BACKGROUND_TINT = (150, 150, 170)  # 배경 이미지에 곱할 색. 낮출수록 배경이 어두워져 캐릭터가 잘 보인다.
 TITLE_ART_TINT = (170, 170, 185)   # 타이틀 키 아트에 곱할 색 (글자가 잘 읽히도록 살짝 어둡게)
 GAMEOVER_BG_TINT = (90, 55, 65)    # 게임오버 화면 배경(아레나 이미지)에 곱할 색 (붉고 어둡게)
+PAUSE_DIM = (8, 10, 18, 170)   # 일시정지 중 게임 화면을 덮는 색 (r, g, b, 불투명도 0~255)
 HIGHSCORE_PATH = os.path.join(BASE_DIR, 'data', 'highscore.json')
 EXPLOSION_SOUND_VOLUME = 110  # 0 ~ 128
 SWAP_SOUND_VOLUME = 80        # 0 ~ 128 (tools/make_swap_sound.py로 만든 순간이동 효과음)
