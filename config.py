@@ -2,12 +2,19 @@
 # PRD에서 "초안 값"으로 표시된 값들은 플레이 테스트를 거쳐 이 파일에서 조정한다.
 
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 리소스(resource/)와 최고 점수(data/)를 찾는 기준 폴더.
+# 실행 파일(SWAP_ARENA.exe)로 묶었을 때는 exe가 있는 폴더, 아니면 이 파일이 있는 프로젝트 루트.
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------- 화면
 SCREEN_W = 1280
 SCREEN_H = 720
+WINDOW_TITLE = 'SWAP ARENA'
 FRAME_TIME_MAX = 0.05  # 창 이동 등으로 프레임이 크게 밀렸을 때 한 번에 진행할 최대 시간(초)
 
 # ---------------------------------------------------------------- 레이어 (그리기 순서)
