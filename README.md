@@ -11,10 +11,19 @@
 
 ## 실행 방법
 
+### 실행 파일 (파이썬 설치 불필요, Windows)
+
+`SWAP_ARENA.zip`의 압축을 풀고 `SWAP_ARENA/SWAP_ARENA.exe`를 실행한다.
+`resource/` 폴더는 exe와 같은 폴더에 있어야 하며, 최고 점수는 같은 폴더의 `data/highscore.json`에 저장된다.
+
+### 소스로 실행
+
 ```
-pip install pico2d
+pip install -r requirements.txt
 python main.py
 ```
+
+Python 3.13, pico2d 1.5.1에서 확인했다.
 
 ## 조작법
 
@@ -61,6 +70,20 @@ python main.py
 - 이미지 그리기 크기와 판정용 바운딩 박스 크기는 `config.py`에서 따로 관리한다. (`*_DRAW_SIZE`, `*_SIZE`)
 - 이미지 파일이 없으면 기존 임시 도형으로 그린다.
 
+## 코드 구조
+
+```
+main.py              진입점 (창을 열고 타이틀 모드부터 실행)
+config.py            모든 수치(크기, 속도, 체력, 점수, 스폰 간격 등)와 리소스 경로
+game_framework.py    모드 전환(change / push / pop)과 메인 루프, frame_time
+game_world.py        레이어별 오브젝트 관리, 충돌 그룹 등록과 검사
+state_machine.py     상태 패턴 공용 클래스
+modes/               title, play, pause(일시정지 메뉴), gameover
+objects/             player, enemy(공통) + chaser / bomber / dasher, explosion, effect, background, floating_text
+systems/             collision(AABB), spawner(시간 기반 적 생성), score(점수, 최고 점수), hud, resource(이미지, 소리, 폰트)
+tools/               배경, 효과음, 밸런스 봇, 실행 파일 빌드 스크립트
+```
+
 ## 개발용 도구
 
 | 명령 | 내용 |
@@ -68,3 +91,5 @@ python main.py
 | `python tools/make_background.py` | 타일셋으로 `arena.png`를 다시 만든다. 무늬 배치는 스크립트의 `is_upper()`에서 바꾼다 |
 | `python tools/balance_bot.py --games 48` | 화면 없이 자동 플레이 봇을 돌려 평균 생존 시간, 처치 수, 점수를 출력한다 (밸런스 비교용) |
 | `python tools/balance_bot.py --set DASHER_SIZE=34` | `config.py` 값을 바꿔 가며 비교한다 (`--set`은 여러 번 사용 가능) |
+| `python tools/make_swap_sound.py` | 스왑 효과음 `resource/sound/swap.wav`를 다시 만든다. 소리 모양은 스크립트 위쪽 수치로 바꾼다 |
+| `python tools/build_exe.py` | 제출용 실행 파일을 만든다. 결과는 `dist/SWAP_ARENA/`와 압축 파일 `dist/SWAP_ARENA.zip` (`pip install pyinstaller` 필요) |
