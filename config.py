@@ -105,5 +105,7 @@ PLAYER_DRAW_SIZE = 48
 ENEMY_DRAW_SIZE = 48
 SPRITE_FEET_OFFSET = 20  # 스프라이트 중심에서 발밑까지의 거리(px). 발밑 기준 이펙트 위치에 쓴다.
 BACKGROUND_TINT = (150, 150, 170)  # 배경 이미지에 곱할 색. 낮출수록 배경이 어두워져 캐릭터가 잘 보인다.
+TITLE_ART_TINT = (170, 170, 185)   # 타이틀 키 아트에 곱할 색 (글자가 잘 읽히도록 살짝 어둡게)
+GAMEOVER_BG_TINT = (90, 55, 65)    # 게임오버 화면 배경(아레나 이미지)에 곱할 색 (붉고 어둡게)
 HIGHSCORE_PATH = os.path.join(BASE_DIR, 'data', 'highscore.json')
 EXPLOSION_SOUND_VOLUME = 110  # 0 ~ 128

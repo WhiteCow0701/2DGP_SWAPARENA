@@ -34,10 +34,28 @@ def get_font(size=20):
     return _font_cache[size]
 
 
-def draw_text_center(font, x, y, text, color=(255, 255, 255), size=20):
-    """대략적인 가운데 정렬. (pico2d Font는 왼쪽 기준이므로 글자 수로 폭을 추정한다)"""
+def draw_text_center(font, x, y, text, color=(255, 255, 255), size=20, shadow=0):
+    """대략적인 가운데 정렬. (pico2d Font는 왼쪽 기준이므로 글자 수로 폭을 추정한다)
+
+    shadow가 0보다 크면 그만큼 오른쪽 아래에 검은 그림자를 먼저 그려 이미지 위에서도 잘 읽히게 한다.
+    """
     width = sum(size if ord(ch) > 0x7F else size * 0.55 for ch in text)
+    if shadow > 0:
+        font.draw(x - width / 2 + shadow, y - shadow, text, (8, 10, 16))
     font.draw(x - width / 2, y, text, color)
+
+
+def load_image_or_none(*path_parts, tint=None):
+    """resource/image 아래의 이미지를 불러온다. 실패하면 경고만 출력하고 None. tint는 곱할 색."""
+    path = os.path.join(config.IMAGE_DIR, *path_parts)
+    try:
+        image = pico2d.load_image(path)
+    except Exception as e:
+        print(f'[image] 이미지를 불러오지 못했습니다: {path} ({e!r})')
+        return None
+    if tint is not None:
+        SDL_SetTextureColorMod(image.texture, *tint)
+    return image
 
 
 def play_sound(name, volume=64):
